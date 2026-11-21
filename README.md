@@ -3,6 +3,7 @@
 ColdChainGuard is an offline browser workbench for rehearsing fictional vaccine
 cold-chain disruptions. It compares an unmanaged response with a ranked set of
 simulated plans across 72 hours, then makes the result inspectable and portable.
+It runs at https://aariv.me/coldchainguard/ in any modern browser.
 
 **Education only.** Not a medical device or clinical release authorization.
 For real vaccines, follow physical VVM color checks, calibrated data logger
