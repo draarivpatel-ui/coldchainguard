@@ -1,0 +1,120 @@
+# ColdChainGuard
+
+ColdChainGuard is an offline browser workbench for rehearsing fictional vaccine
+cold-chain disruptions. It compares an unmanaged response with a ranked set of
+simulated plans across 72 hours, then makes the result inspectable and portable.
+
+**Education only.** Not a medical device or clinical release authorization.
+For real vaccines, follow physical VVM color checks, calibrated data logger
+readings, and national immunization guidelines. A simulated hold neither proves
+spoilage nor validates a product for use. No actual vaccine inventory or patient
+information is accepted or needed.
+
+## Run and verify
+
+Node.js 22 or later. No install step, runtime packages, hosted APIs, or CDNs.
+
+```sh
+npm start
+nice -n 15 npm test
+nice -n 15 npm run test:browser
+npm run verify -- coldchainguard-monsoon.json
+```
+
+Open `http://127.0.0.1:4173/coldchainguard/`. For static HTTPS hosting, publish
+`index.html`, `styles.css`, `icon.svg`, `sw.js`, `src/`, and `assets/` together
+under `/coldchainguard/`. Serve the bare path with a trailing-slash redirect.
+The service worker controls only its own directory; after its first successful
+install and the **Offline ready** badge, the app can reload without a network.
+Bump the worker cache version when changing the shell. Static hosts should
+also serve the CSP in `scripts/serve.mjs` as a response header, including
+`frame-ancestors 'none'`, which cannot be enforced via an HTML meta element.
+
+The Chrome test uses an isolated throwaway profile. Set `CHROME_BIN` if Chrome
+is not at the default macOS application path or on Linux's `PATH`.
+
+## Indicator models
+
+[WHO PQS E006/IN05.4 Table 1a and verification protocol](https://extranet.who.int/prequal/sites/default/files/document_files/who_pqs_e006_in05_vp.4.pdf)
+give maximum time-to-endpoint test limits at the two calibration temperatures
+for each VVM class modeled here.
+
+| VVM | 37 °C | Second fit point | Separate 5 °C minimum |
+| --- | --- | --- | --- |
+| VVM2 | 2 days | 225 days at 5 °C | Not applicable |
+| VVM7 | 7 days | 45 days at 25 °C | At least 2 years |
+| VVM14 | 14 days | 90 days at 25 °C | At least 3 years |
+| VVM30 | 30 days | 193 days at 25 °C | At least 4 years |
+
+We fit `ln(k)` against `1/T` at each pair, where `T` is kelvin and `k` is in
+inverse hours. `k = A exp(-Ea/(RT))`. A normalized remaining exposure budget is
+`max(0, 1 - initial exposure - integral(k dt))`. Under the first-order
+reaction model the unreacted fraction would scale as `exp(-integral(k dt))`;
+we show remaining distance to the chosen normalized endpoint, not that fraction
+and not a potency estimate. Isothermal exposure is integrated analytically;
+linear temperature ramps use eight-point Gauss-Legendre quadrature, and
+bisection locates a threshold crossing. Low-temperature extrapolations are model
+outputs, not measured shelf life.
+
+The independent freeze rule is strictly below -0.5 °C for one uninterrupted hour,
+using linear interpolation within each segment. This is an idealized
+[WHO PQS freeze indicator](https://extranet.who.int/prequal/sites/default/files/document_files/PQS_E006_IN03.1.pdf),
+without sensor noise or product-specific tolerances. The alarm applies to
+fictional lots classified as freeze-sensitive, not just alum-adjuvanted
+products. [WHO temperature sensitivity guidance](https://cdn.who.int/media/docs/default-source/immunization/supply-chain/temperature-sensitivity-of-vaccines.pdf)
+distinguishes formulations and unopened versus reconstituted vaccines. The lot
+names, VVM assignments, opening state and starting exposure are scenario inputs,
+not assignments to specific commercial products.
+
+## Thermal model and planning
+
+The chamber is a lumped heat capacity `C` coupled to ambient through
+conductance `UA = 1/R`. A sinusoidal synthetic ambient cycle drives the wall
+flux. Door openings add conductance at selected times. A thermostat removes
+up to the specified cooling power when power is available. Each five-minute
+step adds wall/door, cooling and pack energy to the chamber and subtracts the
+same pack energy from the pack. The pack has separate solid/liquid heat
+capacities and a constant-temperature latent enthalpy interval. All equipment
+parameters, weather and access schedules are illustrative, not fitted to field
+data. They describe a single fully mixed chamber, not a map of vial surfaces.
+
+The unmanaged plan uses scattered access, unconditioned ice for the carrier,
+and a late transfer if available. The optimized comparison considers two
+batched access windows, the chosen pack conditioning, every available half-hour
+transfer slot, and the unmanaged access and pack-out with or without transfer. It ranks
+most doses with neither trigger first, then fewer freeze-flagged doses and
+freeze alarms, then later first exit from 2 to 8 °C, then later transfer. A
+receiving unit is idealized as 5 °C immediately from transfer through hour 72.
+There is no transport, recovery lag, inventory movement capacity or equipment
+validation model. If every candidate flags a lot, the tool reports that an
+emergency response must be evaluated instead of presenting the plan as safe.
+
+First band exit is an independent measure of elapsed time inside the band,
+including time in the idealized receiving unit. It is capped at 72 hours
+and is not passive equipment holdover after transfer. It can decrease while
+the number of modeled holds also decreases; the heat dome demonstrates this
+decision conflict.
+
+## Exports and boundaries
+
+- One-page exercise action sheet in English or Spanish.
+- RFC 5545 UTC calendar event with a display alarm; choose the exercise date
+  before importing. Calendar-client handling of alarms varies.
+- Excursion CSV with quoted fields and neutralization for spreadsheet formulas.
+- AES-256-GCM sealed fragment with a fresh random key and nonce. The key is
+  shown separately and is not sent to a server or included in the link. Share
+  them separately. A fragment can still be retained in browser history or
+  exposed to browser extensions. Never include real clinic data.
+- Canonical JSON with sorted keys, finite numbers, and simulation values rounded
+  to eight decimal places. The digest covers the payload, not its container.
+  Replay verifies the outputs as well as the digest. This is a consistency
+  check, not a signature, timestamp or proof that a person authored the file.
+
+## Evaluation boundary
+
+The test suite checks the reference endpoints, physical bookkeeping, analytic
+RC convergence, interpolated alarm durations, seeded input variation,
+optimizer dominance, export formats and cryptographic rejection cases.
+Chrome checks the actual interactive surface, both print languages, downloads,
+and a reload with page networking disabled. It is not a medical or field
+evaluation. No laboratory, human-subject or clinical outcome data were collected.
