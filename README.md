@@ -112,9 +112,12 @@ decision conflict.
 
 ## Evaluation boundary
 
-The test suite checks the reference endpoints, physical bookkeeping, analytic
+The 393-test suite checks the reference endpoints, physical bookkeeping, analytic
 RC convergence, interpolated alarm durations, seeded input variation,
 optimizer dominance, export formats and cryptographic rejection cases.
+Ramp integration is compared with a converged composite Simpson reference.
+A coarse numerical reference can contribute more error than the rule it is
+checking; confirm convergence before diagnosing a discrepancy as a model error.
 Chrome checks the actual interactive surface, both print languages, downloads,
 and a reload with page networking disabled. It is not a medical or field
 evaluation. No laboratory, human-subject or clinical outcome data were collected.

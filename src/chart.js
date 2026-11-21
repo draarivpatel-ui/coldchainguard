@@ -11,7 +11,7 @@ export function chart(result, hour, compact) {
   const left = 46;
   const width = compact ? 475 : 840;
   const right = width - 15;
-  const top = 23;
+  const top = compact ? 31 : 23;
   const base = 267;
   const temperatures = [0, 9, ...[result.baseline, result.best].flatMap(p => p.trace.map(s => s.t1))];
   const min = Math.min(-5, Math.floor(Math.min(...temperatures) / 5) * 5);
@@ -35,13 +35,13 @@ export function chart(result, hour, compact) {
     .map(h => line('grid', x(h), top, x(h), base) + label(x(h), base + 22, `${h}`, h === 72 ? 'end' : 'middle'));
   return {
     caption: `h ${hour.toFixed(2)}  ·  Unmanaged ${temp(u)}  ·  Optimized ${temp(o)}`,
-    svg: `<svg viewBox="0 0 ${width} 305" role="img" aria-labelledby="graph-title graph-description">
+    svg: `<svg viewBox="0 0 ${width} ${compact ? 314 : 305}" role="img" aria-labelledby="graph-title graph-description">
       <title id="graph-title">72-hour temperature comparison</title>
       <desc id="graph-description">Chamber temperatures for both plans. The target band is 2 to 8 degrees Celsius. Use the hour slider for numerical readings.</desc>
       <rect class="band" x="${left}" y="${num(y(8))}" width="${right - left}" height="${num(y(2) - y(8))}"/>
       ${yLabels.join('')}${timeLabels.join('')}
       ${line('freeze-rule', left, y(-0.5), right, y(-0.5))}
-      ${label(left - 6, top - 8, '°C')}${label(right, base + 37, 'hours')}
+      ${label(left - 6, top - (compact ? 14 : 8), '°C')}${label(right, base + (compact ? 42 : 37), 'hours')}
       ${result.best.at === null ? '' : line('transfer-rule', x(result.best.at), top, x(result.best.at), base)}
       <path class="trace-base" d="${path(result.baseline.trace)}"/><path class="trace-best" d="${path(result.best.trace)}"/>
       ${line('cursor-rule', xs, top, xs, base)}

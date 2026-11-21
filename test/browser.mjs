@@ -151,7 +151,7 @@ try {
       [f.family.replaceAll('"', ''), f.status]).sort())`);
     assert.deepEqual(faces, [['Barlow Condensed', 'loaded'], ['Source Sans 3', 'loaded']]);
     assert.match(await evaluate(`document.querySelector('#decision').textContent`), /avoid both/);
-    await shot(width === 1280 ? 'desktop.png' : 'mobile.png');
+    if (width === 1280) await shot('desktop.png');
 
     await click('label:has(input[value="outreach"])');
     assert.equal(await evaluate(`document.querySelector('#outage').disabled`), true);

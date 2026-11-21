@@ -529,7 +529,7 @@ main { padding-bottom: 48px; }
   .scenarios label { flex-basis: auto; }
 }
 @media (max-width: 520px) {
-  .chart .axis-text { font-size: 22px; }
+  .chart .axis-text { font-size: 17px; }
 }
 
 /* Print: one ink-friendly column, Letter portrait */
