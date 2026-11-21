@@ -52,8 +52,8 @@ inverse hours. `k = A exp(-Ea/(RT))`. A normalized remaining exposure budget is
 reaction model the unreacted fraction would scale as `exp(-integral(k dt))`;
 we show remaining distance to the chosen normalized endpoint, not that fraction
 and not a potency estimate. Isothermal exposure is integrated analytically;
-linear temperature ramps use eight-point Gauss-Legendre quadrature, and
-bisection locates a threshold crossing. Low-temperature extrapolations are model
+linear temperature ramps use eight-point Gauss-Legendre quadrature over panels
+of at most 40 °C, and bisection locates a threshold crossing. Low-temperature extrapolations are model
 outputs, not measured shelf life.
 
 The independent freeze rule is strictly below -0.5 °C for one uninterrupted hour,
@@ -112,7 +112,7 @@ decision conflict.
 
 ## Evaluation boundary
 
-The 393-test suite checks the reference endpoints, physical bookkeeping, analytic
+The 397-test suite checks the reference endpoints, physical bookkeeping, analytic
 RC convergence, interpolated alarm durations, seeded input variation,
 optimizer dominance, export formats and cryptographic rejection cases.
 Ramp integration is compared with a converged composite Simpson reference.

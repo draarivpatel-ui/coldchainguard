@@ -99,11 +99,38 @@ test('exact threshold stops the clock and does not itself count', () => {
   assert.equal(freezeReport(trace).events.length, 2);
   assert.equal(freezeReport([segment(0, 4, -0.5)]).alarmAt, null);
 });
+test('freeze qualification allowance absorbs grid rounding but not real misses', () => {
+  // end minus start on doubles at hour ~60 carries up to ~1.4e-14 h of rounding;
+  // the allowance must exceed that while staying far below any physical duration.
+  const almost = freezeReport([segment(60, 61 - 4e-14, -1), segment(62, 62.9, -1)]);
+  assert.equal(almost.alarmCount, 1);
+  assert.equal(almost.alarmAt, 61);
+  assert.equal(freezeReport([segment(60, 61 - 2e-13, -1)]).alarmCount, 0);
+});
+test('ramp integral stays accurate across extreme temperature spans', () => {
+  // Independent check by exact additivity: the same integral summed over
+  // narrow sub-ramps, which each sit well inside quadrature accuracy.
+  const manual = (type, a, b) => {
+    let sum = 0;
+    for (let i = 0; i < 20; i++) {
+      sum += heatIntegral(type, a + (b - a) * i / 20, a + (b - a) * (i + 1) / 20, 1 / 20);
+    }
+    return sum;
+  };
+  for (const [type, a, b] of [['VVM30', -100, 100], ['VVM2', -250, 300], ['VVM7', 0, 90]]) {
+    const expected = manual(type, a, b);
+    const actual = heatIntegral(type, a, b, 1);
+    assert.ok(Math.abs(actual - expected) <= Math.abs(expected) * 1e-12,
+      `${type} ${a} to ${b}: ${actual} vs ${expected}`);
+  }
+});
 test('transfer creates a discontinuity and does not spread pre-transfer heat into the receiving unit', () => {
   const unmoved = Array.from({ length: 864 }, (_, i) => segment(i / 12, (i + 1) / 12, 25));
   const moved = withTransfer(unmoved, 1);
   assert.deepEqual(moved.at(-1), segment(1, 72, 5));
   assert.deepEqual(excursions(moved, 8, 'above'), [{ start: 0, end: 1, hours: 1 }]);
+  assert.throws(() => withTransfer(unmoved, 1.02), RangeError);
+  assert.throws(() => withTransfer(unmoved, '1'), RangeError);
 });
 test('heat endpoint starts at zero for an exhausted lot', () => {
   const r = assess([segment(0, 72, 5)], [{ name: 'Example', vvm: 'VVM2', spent: 1, freezeSensitive: false, doses: 1 }]);

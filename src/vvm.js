@@ -31,17 +31,24 @@ const GAUSS = [
   [0.9602898564975363, 0.1012285362903763]
 ];
 
-// First-order exposure integral. Constant segments are analytic; ramps use quadrature.
+// First-order exposure integral. Constant segments are analytic; ramps use quadrature
+// over panels of at most 40 C so the error stays span-bounded on extreme ramps.
 export function heatIntegral(type, fromC, toC, hours) {
   if (!Number.isFinite(hours) || hours < 0) throw new RangeError('Expected nonnegative hours');
   if (fromC === toC) return rate(type, fromC) * hours;
   if (![fromC, toC].every(c => Number.isFinite(c) && c > -273.15)) {
     throw new RangeError('Invalid endpoint temperature');
   }
-  const mean = (fromC + toC) / 2;
-  const half = (toC - fromC) / 2;
-  return hours / 2 * GAUSS.reduce((sum, [x, w]) =>
-    sum + w * (rate(type, mean - half * x) + rate(type, mean + half * x)), 0);
+  const panels = Math.min(64, Math.ceil(Math.abs(toC - fromC) / 40));
+  const width = (toC - fromC) / panels;
+  let sum = 0;
+  for (let i = 0; i < panels; i++) {
+    const mean = fromC + width * (i + 0.5);
+    const half = width / 2;
+    sum += GAUSS.reduce((acc, [x, w]) =>
+      acc + w * (rate(type, mean - half * x) + rate(type, mean + half * x)), 0);
+  }
+  return hours / (2 * panels) * sum;
 }
 
 export function endpointFraction(type, t0, t1, hours, budget) {
@@ -87,8 +94,9 @@ export function excursions(segments, threshold, side) {
 
 export function freezeReport(segments) {
   const events = excursions(segments, FREEZE_C, 'below');
-  // A comparison allowance for minute-grid floating point subtraction, not a time tolerance.
-  const qualifying = events.filter(e => e.hours >= FREEZE_HOURS - 32 * Number.EPSILON);
+  // A comparison allowance covering measured end-minus-start rounding (about 1.4e-14 h
+  // at 72-hour offsets), not a physical time tolerance.
+  const qualifying = events.filter(e => e.hours >= FREEZE_HOURS - 256 * Number.EPSILON);
   return {
     events,
     longest: Math.max(0, ...events.map(e => e.hours)),

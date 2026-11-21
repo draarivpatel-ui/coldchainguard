@@ -78,7 +78,8 @@ export function parseUtc(input) {
     throw new RangeError('Enter a complete UTC start date and time');
   }
   const date = new Date(`${input}:00Z`);
-  if (!Number.isFinite(+date) || date.toISOString().slice(0, 16) !== input) {
+  if (!Number.isFinite(+date) || date.toISOString().slice(0, 16) !== input ||
+      date.getUTCFullYear() < 1) {
     throw new RangeError('Enter a valid UTC start date and time');
   }
   return date;
@@ -86,7 +87,7 @@ export function parseUtc(input) {
 
 const stamp = date => date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
 const escapeICS = s => s.replaceAll('\\', '\\\\').replace(/\r\n|\r|\n/g, '\\n')
-  .replaceAll(',', '\\,').replaceAll(';', '\\;');
+  .replaceAll(',', '\\,').replaceAll(';', '\\;').replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, '');
 
 export function foldICS(line) {
   let n = 0;
@@ -106,7 +107,7 @@ export async function checkInCalendar(result, start, created = new Date()) {
   const hour = Math.max(0, Math.min(result.best.at ?? 6, result.emergency ? Math.floor(danger) : Infinity));
   const due = new Date(+origin + hour * 3600000);
   if (!Number.isFinite(+created) || due.getUTCFullYear() > 9999 || created.getUTCFullYear() > 9999 ||
-      created.getUTCFullYear() < 0) throw new RangeError('Calendar export supports four-digit years');
+      created.getUTCFullYear() < 1) throw new RangeError('Calendar export supports four-digit years');
   const title = result.emergency ? 'Synthetic cold-chain escalation check-in' : 'Synthetic cold-chain check-in';
   const description = `Fictional ${result.input.scenario} exercise; review hour ${hour}. Not for clinical use.`;
   const uid = (await sha256(canonical([result.input, start, hour]))).slice(0, 32);

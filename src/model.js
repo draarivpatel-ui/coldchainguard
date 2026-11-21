@@ -50,6 +50,10 @@ export function normalize(input) {
 
 export function withTransfer(trace, at) {
   if (at === null) return trace;
+  if (!Number.isFinite(at) ||
+      Math.abs(at * STEPS_PER_HOUR - Math.round(at * STEPS_PER_HOUR)) > 1e-9) {
+    throw new RangeError('Transfer time must lie on the five-minute grid');
+  }
   const prefix = trace.slice(0, Math.round(at * STEPS_PER_HOUR));
   // Instant placement in a separate 5 C chamber is an explicit scenario assumption.
   return [...prefix, { h0: at, h1: HOURS, t0: 5, t1: 5 }];

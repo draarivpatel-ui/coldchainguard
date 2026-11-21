@@ -50,9 +50,15 @@ test('CSV doubles quotes, keeps legitimate numeric negatives and uses CRLF', () 
   assert.ok(actual.split('\r\n').every(s => !s.includes('\n')));
 });
 for (const invalid of ['', '2026-02-30T04:03', '2026-13-01T04:03', '2026-02-03T24:00',
-  '2026-02-03T01:23Z', '2026-02-03T01:23:59', '2026-02-03 01:23', '2026-2-03T01:23']) {
+  '2026-02-03T01:23Z', '2026-02-03T01:23:59', '2026-02-03 01:23', '2026-2-03T01:23',
+  '0000-01-01T00:00']) {
   test(`invalid UTC date ${JSON.stringify(invalid)} rejected`, () => assert.throws(() => parseUtc(invalid)));
 }
+test('calendar rejects year-zero stamps and emits no raw control characters', async () => {
+  await assert.rejects(checkInCalendar(result, '2024-02-29T22:00', new Date('0000-06-01T00:00:00Z')));
+  const file = await checkInCalendar(result, '2024-02-29T22:00');
+  assert.ok(!/[\u0000-\u0008\u000B-\u001F\u007F]/.test(file.replaceAll('\r\n', '')));
+});
 test('calendar UTC times, stable uid, and display alarm are present', async () => {
   const made = new Date('2024-01-01T23:02:09Z');
   const file = await checkInCalendar(result, '2024-02-29T22:00', made);

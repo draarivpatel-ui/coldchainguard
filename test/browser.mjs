@@ -151,6 +151,10 @@ try {
       [f.family.replaceAll('"', ''), f.status]).sort())`);
     assert.deepEqual(faces, [['Barlow Condensed', 'loaded'], ['Source Sans 3', 'loaded']]);
     assert.match(await evaluate(`document.querySelector('#decision').textContent`), /avoid both/);
+    const unlabelled = await evaluate(`Array.from(document.querySelectorAll('input, select, textarea'))
+      .filter(e => !(e.labels && e.labels.length) && !e.getAttribute('aria-label')
+        && !e.getAttribute('aria-labelledby')).map(e => e.id)`);
+    assert.deepEqual(unlabelled, []);
     if (width === 1280) await shot('desktop.png');
 
     await click('label:has(input[value="outreach"])');
