@@ -1,0 +1,9 @@
+ColdChainGuard is an offline workbench for rehearsing vaccine cold chain failures before they happen, on fictional lots only. It is a plain web page with no runtime dependencies, and once loaded it runs with the network disabled. All 397 automated tests pass, and headless browser checks at desktop and mobile widths confirm the action sheet prints one page in each language.
+
+The Monsoon outage preset opens a rural solar fridge after a 48 hour power cut. The trace compares the unmanaged coral line against the optimized mint line inside the 2 to 8 degree Celsius band. Unmanaged, 120 of 560 doses land on modeled hold; the optimized plan holds zero doses and its first band exit is capped at the 72 hour mark.
+
+Switch to the Outreach carrier, a passive carrier with frequent door openings. The hour slider jumps to hour one, where the unmanaged trace sits at minus 1.6 degrees Celsius, below the freeze threshold, and trips one continuous freeze alarm on the sensitive lots. The optimized plan conditions its packs, and the lot ledger shows modeled hold falling from 300 doses to zero.
+
+The Heat dome blackout is the honest case. Even optimized, 120 of 560 doses stay on modeled hold, with the first hold near hour 12.6, before the earliest staffed transfer at hour 16. It still beats the unmanaged 200, yet exits the band sooner at hour 2.4 instead of 9.0, so the workbench says a different emergency response is needed.
+
+The exercise handoff prints a one page action sheet in English or Spanish and exports a calendar check in, an excursion CSV, and a replayable audit JSON, plus an encrypted link whose key stays separate. A modeled hold is not proof of spoilage, and the heat meter tracks a modeled indicator rather than vaccine potency. ColdChainGuard. Rehearse the cold chain failure.
