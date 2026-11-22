@@ -2,8 +2,10 @@
 
 ColdChainGuard is an offline browser workbench for rehearsing fictional vaccine
 cold-chain disruptions. It compares an unmanaged response with a ranked set of
-simulated plans across 72 hours, then makes the result inspectable and portable.
-It runs at https://aariv.me/coldchainguard/ in any modern browser.
+simulated plans across 72 hours, and a cold-box baseline against five carrier
+interventions across a multi-leg last-mile route, then makes the result
+inspectable and portable. It runs at https://aariv.me/coldchainguard/ in any
+modern browser.
 
 **Education only.** Not a medical device or clinical release authorization.
 For real vaccines, follow physical VVM color checks, calibrated data logger
@@ -96,9 +98,40 @@ and is not passive equipment holdover after transfer. It can decrease while
 the number of modeled holds also decreases; the heat dome demonstrates this
 decision conflict.
 
+## Route comparator
+
+A second, independent model walks a fictional consignment through four legs:
+central depot, district hub, an unconditioned vehicle last mile, and a clinic
+holding stage. Three preset scenarios (heatwave transit, rural power outage,
+accidental freeze) set leg temperatures and durations; sliders adjust the
+ambient shift, last-mile hours, and an intervention budget cap. Each leg
+integrates the same VVM wear integral lot by lot, so a lot that crosses its
+endpoint upstream stays flagged downstream.
+
+Mean kinetic temperature uses the Arrhenius kernel with a disclosed activation
+energy of 83.14472 kJ/mol, integrated analytically per leg. For non-constant
+traces `MKT > arithmetic mean` by Jensen's inequality; the in-page self-tests
+prove this. A trace whose minimum reaches 0 °C or below flags every
+freeze-sensitive lot regardless of recovery.
+
+The baseline is an unmanaged cold box with unconditioned ice. The five
+interventions are a 5 °C phase-change liner, conditioned ice packs, a solar
+direct-drive clinic fridge, excursion telemetry with an express reroute, and a
+combined last-mile kit. Costs are illustrative planning rates per route, not
+quotes; saved-per-$100 divides modeled preserved doses by that rate. No option
+is presented as validated equipment.
+
 ## Exports and boundaries
 
 - One-page exercise action sheet in English or Spanish.
+- Signed excursion certificate as JSON, CSV or Markdown. A pure-JavaScript
+  FIPS 180-4 SHA-256 digest covers a canonical payload of the route inputs and
+  per-carrier results; verification recomputes the digest and replays the
+  comparison, so a tampered payload fails even with a recomputed digest. This
+  is a tamper check, not an attestation.
+- URL-hash bookmarking. `#ccg=` encodes scenario, budget, shift, hours and
+  carrier; the bookmark button writes the current comparator state to the
+  address bar and a valid hash restores it on load.
 - RFC 5545 UTC calendar event with a display alarm; choose the exercise date
   before importing. Calendar-client handling of alarms varies.
 - Excursion CSV with quoted fields and neutralization for spreadsheet formulas.
@@ -113,12 +146,17 @@ decision conflict.
 
 ## Evaluation boundary
 
-The 397-test suite checks the reference endpoints, physical bookkeeping, analytic
+The 690-test suite checks the reference endpoints, physical bookkeeping, analytic
 RC convergence, interpolated alarm durations, seeded input variation,
-optimizer dominance, export formats and cryptographic rejection cases.
+optimizer dominance, export formats and cryptographic rejection cases, plus the
+comparator's MKT Jensen inequality, VVM wear monotonicity, freeze-alarm
+invariant, route-stage bookkeeping, SHA-256 known-answer vectors, certificate
+tamper rejection, CSV escaping and hash-preset round trips. The in-page
+**Run self-tests** panel executes the same invariant proofs live.
 Ramp integration is compared with a converged composite Simpson reference.
 A coarse numerical reference can contribute more error than the rule it is
 checking; confirm convergence before diagnosing a discrepancy as a model error.
-Chrome checks the actual interactive surface, both print languages, downloads,
-and a reload with page networking disabled. It is not a medical or field
+Chrome checks the actual interactive surface at 1440x900 and 390x844, both
+print languages, downloads, carrier presets, certificate verification, and a
+reload with page networking disabled. It is not a medical or field
 evaluation. No laboratory, human-subject or clinical outcome data were collected.

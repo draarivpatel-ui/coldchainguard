@@ -24,7 +24,7 @@ export function rate(type, c) {
   return Math.exp(logA - slope / (c + 273.15));
 }
 
-const GAUSS = [
+export const GAUSS = [
   [0.1834346424956498, 0.3626837833783620],
   [0.5255324099163290, 0.3137066458778873],
   [0.7966664774136267, 0.2223810344533745],

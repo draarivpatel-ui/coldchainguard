@@ -275,6 +275,133 @@ main > section > h2 { border-bottom: 2px solid var(--rule); padding-bottom: 6px;
 }
 .scrub input { flex: 1; min-height: 32px; accent-color: var(--mint); }
 
+/* Route comparator instrument */
+.instrument h3 {
+  margin: 0;
+  font: 600 22px/1.1 var(--display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--paper);
+}
+.route-bench { margin-top: 14px; }
+.routechart .leg-rule {
+  stroke: #3a5a52;
+  stroke-width: 1;
+  stroke-dasharray: 3 5;
+  vector-effect: non-scaling-stroke;
+}
+.routechart .leg-text {
+  fill: #9db8ac;
+  font: 600 10.5px var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.routechart .discard-rule {
+  stroke: #ffd166;
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+  vector-effect: non-scaling-stroke;
+}
+.routechart .wear-base {
+  fill: none;
+  stroke: var(--coral);
+  stroke-width: 2.4;
+  stroke-dasharray: 6 5;
+  vector-effect: non-scaling-stroke;
+}
+.routechart .wear-best {
+  fill: none;
+  stroke: var(--mint);
+  stroke-width: 2.4;
+  vector-effect: non-scaling-stroke;
+}
+.routechart .wear-cross-b {
+  fill: var(--coral);
+  stroke: var(--surface);
+  stroke-width: 1.5;
+}
+.routechart .wear-cross-i {
+  fill: var(--mint);
+  stroke: var(--surface);
+  stroke-width: 1.5;
+}
+.legend .legend-discard::before { border-top: 2px dashed #ffd166; }
+.legend .legend-leg::before { border-top: 2px dashed #5d7d73; }
+#rt-cursor {
+  font: 500 13px/1.4 var(--mono);
+  color: var(--mint);
+  min-height: 1.4em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.bookmark-label {
+  display: block;
+  margin-top: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted-ink);
+}
+.bookmark-label input {
+  display: block;
+  width: 100%;
+  min-height: 40px;
+  margin-top: 4px;
+  padding: 6px 8px;
+  font: 12.5px var(--mono);
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+}
+
+/* Comparator table */
+.rt-table-wrap { margin-top: 14px; overflow-x: auto; min-width: 0; }
+.rt-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  font-size: 13.5px;
+}
+.rt-table th, .rt-table td {
+  padding: 8px 10px;
+  text-align: right;
+  border-top: 1px solid var(--rule);
+  white-space: nowrap;
+}
+.rt-table thead th {
+  border-top: none;
+  font-size: 11.5px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted-ink);
+}
+.rt-table tbody th { text-align: left; font-weight: 600; }
+.rt-table tr.baseline th { color: var(--coral-ink); }
+.rt-table tr.chosen { background: #f2f7ef; box-shadow: inset 3px 0 0 var(--mint-ink); }
+.rt-table tr.over td { color: var(--muted-ink); }
+.rt-table td.good { color: var(--mint-ink); font-weight: 700; }
+.rt-table td.bad { color: var(--coral-ink); font-weight: 700; }
+.rowbtn {
+  min-height: 30px;
+  padding: 3px 12px;
+  font-size: 12px;
+  letter-spacing: 0.07em;
+}
+.rowbtn[disabled] { opacity: 0.4; cursor: default; }
+
+/* Self-test panel */
+.selftests { margin: 12px 0 0; padding-left: 22px; columns: 2; column-gap: 28px; }
+.selftests li {
+  break-inside: avoid;
+  margin-bottom: 5px;
+  font: 500 13px/1.35 var(--mono);
+}
+.selftests li.pass { color: var(--mint-ink); }
+.selftests li.fail { color: var(--coral-ink); font-weight: 700; }
+#selftest-status { font-weight: 700; color: var(--mint-ink); }
+
 /* Paired verdict ledger */
 .decision {
   min-width: 0;
@@ -527,6 +654,35 @@ main { padding-bottom: 48px; }
   .controls { grid-template-columns: 1fr; }
   .scenarios { flex-direction: column; }
   .scenarios label { flex-basis: auto; }
+  .selftests { columns: 1; }
+  .routechart .leg-text { font-size: 12px; }
+  .rt-table thead { display: none; }
+  .rt-table, .rt-table tbody, .rt-table tr, .rt-table th, .rt-table td { display: block; }
+  .rt-table { border: none; background: none; }
+  .rt-table tbody tr {
+    margin-bottom: 8px;
+    padding: 8px 12px;
+    background: #fff;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+  }
+  .rt-table tbody th { padding: 4px 0 8px; font-size: 15px; }
+  .rt-table td {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    border-top: none;
+    padding: 3px 0;
+    white-space: normal;
+  }
+  .rt-table td::before {
+    content: attr(data-label);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted-ink);
+  }
 }
 @media (max-width: 520px) {
   .chart .axis-text { font-size: 17px; }

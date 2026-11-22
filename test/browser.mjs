@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { setTimeout as pause } from 'node:timers/promises';
 import { serve } from '../scripts/serve.mjs';
 import { verifyAudit } from '../src/exports.js';
+import { verifyCertificate } from '../src/certificate.js';
 
 async function until(read, predicate, label, ms = 8000) {
   const end = Date.now() + ms;
@@ -136,7 +137,7 @@ try {
     await writeFile(new URL(`../docs/${path}`, import.meta.url), Buffer.from(result.data, 'base64'));
   };
 
-  for (const [width, height] of [[1280, 800], [390, 844]]) {
+  for (const [width, height] of [[1440, 900], [390, 844]]) {
     await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 500 });
     await navigate(url);
     const geometry = await evaluate(`(() => ({
@@ -155,7 +156,32 @@ try {
       .filter(e => !(e.labels && e.labels.length) && !e.getAttribute('aria-label')
         && !e.getAttribute('aria-labelledby')).map(e => e.id)`);
     assert.deepEqual(unlabelled, []);
-    if (width === 1280) await shot('desktop.png');
+
+    const routePanel = await evaluate(`(() => ({
+      rows: document.querySelectorAll('#rt-body tr').length,
+      svg: !!document.querySelector('#rt-chart svg'),
+      legs: document.querySelectorAll('#rt-chart .leg-text').length,
+      wear: document.querySelectorAll('#rt-chart .wear-base, #rt-chart .wear-best').length,
+      metrics: document.querySelectorAll('#rt-metrics div').length
+    }))()`);
+    assert.deepEqual(routePanel, { rows: 6, svg: true, legs: 5, wear: 2, metrics: 5 });
+    assert.match(await evaluate(`document.querySelector('#rt-link').value`), /#ccg=heatwave\.b500\.a0\.h16\.cpcm5$/);
+    if (width === 1440) {
+      await click('[data-route-carrier="pqskit"]');
+      assert.equal(await evaluate(`document.querySelector('#rt-carrier').value`), 'pqskit');
+      assert.equal(await evaluate(`document.querySelector('#rt-body tr.chosen [data-route-carrier]').dataset.routeCarrier`), 'pqskit');
+      await click('label:has(input[name="route-scenario"][value="freeze"])');
+      await evaluate(`(() => { const s = document.querySelector('#rt-carrier');
+        s.value = 'iceguard'; s.dispatchEvent(new Event('input', {bubbles:true})); })()`);
+      assert.match(await evaluate(`document.querySelector('#rt-verdict').textContent`), /clear both/);
+      assert.match(await evaluate(`document.querySelector('#rt-body tr.baseline').textContent`), /alert/);
+      await shot('comparator.png');
+      await click('label:has(input[name="route-scenario"][value="heatwave"])');
+      await evaluate(`(() => { const s = document.querySelector('#rt-carrier');
+        s.value = 'pcm5'; s.dispatchEvent(new Event('input', {bubbles:true})); })()`);
+    }
+
+    if (width === 1440) await shot('desktop.png');
 
     await click('label:has(input[value="outreach"])');
     assert.equal(await evaluate(`document.querySelector('#outage').disabled`), true);
@@ -218,12 +244,69 @@ try {
   await until(() => evaluate(`document.querySelector('#opened').textContent`),
     t => t.includes('"exerciseOnly": true'), 'unsealed handoff');
 
+  await click('label:has(input[name="route-scenario"][value="outage"])');
+  assert.match(await evaluate(`document.querySelector('#rt-verdict').textContent`), /doses on modeled hold/);
+  await evaluate(`(() => { const b = document.querySelector('#rt-budget');
+    b.value = '100'; b.dispatchEvent(new Event('input', {bubbles:true})); })()`);
+  assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('#rt-body tr'))
+    .slice(1).map(tr => tr.cells[2].textContent)`), ['over cap', 'fits', 'over cap', 'over cap', 'over cap']);
+  await evaluate(`(() => { const b = document.querySelector('#rt-budget');
+    b.value = '500'; b.dispatchEvent(new Event('input', {bubbles:true})); })()`);
+  await evaluate(`(() => { const h = document.querySelector('#rt-hour');
+    h.value = '48'; h.dispatchEvent(new Event('input', {bubbles:true})); })()`);
+  assert.match(await evaluate(`document.querySelector('#rt-cursor').value`), /h 48\.00 .+ wear \d+% vs \d+%/);
+  await click('#rt-bookmark');
+  assert.match(await evaluate('location.hash'), /^#ccg=outage\.b500\.a0\.h16\.cpcm5$/);
+  await send('Page.navigate', { url: url + '#ccg=freeze.b220.a-2.h20.ctelemetry' });
+  await until(() => evaluate(`({
+    sc: document.querySelector('input[name="route-scenario"]:checked')?.value,
+    b: document.querySelector('#rt-budget').value,
+    a: document.querySelector('#rt-shift').value,
+    h: document.querySelector('#rt-hours').value,
+    c: document.querySelector('#rt-carrier').value
+  })`), v => v?.sc === 'freeze' && v.b === '220', 'preset applied from hash');
+  assert.deepEqual(await evaluate(`({
+    a: document.querySelector('#rt-shift').value, h: document.querySelector('#rt-hours').value,
+    c: document.querySelector('#rt-carrier').value })`), { a: '-2', h: '20', c: 'telemetry' });
+  console.log('Comparator presets, budget caps, wear timeline and preset link verified.');
+
+  for (const extension of ['json', 'csv', 'md']) {
+    await click(`[data-cert="${extension}"]`);
+    const name = `coldchainguard-certificate-freeze.${extension}`;
+    await until(() => readdir(directory), list => list.includes(name), name);
+  }
+  const certContent = await readFile(join(directory, 'coldchainguard-certificate-freeze.json'), 'utf8');
+  assert.ok(await verifyCertificate(JSON.parse(certContent)));
+  assert.match(await readFile(join(directory, 'coldchainguard-certificate-freeze.csv'), 'utf8'), /"freeze","coldbox"/);
+  assert.match(await readFile(join(directory, 'coldchainguard-certificate-freeze.md'), 'utf8'), /SHA-256 [a-f0-9]{64}/);
+  const tampered = JSON.parse(certContent);
+  tampered.payload.options[0].preserved += 1;
+  await writeFile(join(directory, 'cert-tampered.json'), JSON.stringify(tampered));
+  const certDoc = await send('DOM.getDocument');
+  const certNode = await send('DOM.querySelector', { nodeId: certDoc.root.nodeId, selector: '#cert-verify' });
+  await send('DOM.setFileInputFiles', { nodeId: certNode.nodeId, files: [join(directory, 'coldchainguard-certificate-freeze.json')] });
+  await until(() => evaluate(`document.querySelector('#export-status').textContent`),
+    t => t.startsWith('Certificate verified'), 'certificate upload');
+  await send('DOM.setFileInputFiles', { nodeId: certNode.nodeId, files: [join(directory, 'cert-tampered.json')] });
+  await until(() => evaluate(`document.querySelector('#export-status').textContent`),
+    t => t.startsWith('Certificate did not match'), 'tampered certificate');
+  console.log('Signed certificate JSON, CSV and Markdown exports verified; tampered certificate rejected.');
+
+  await click('#run-selftests');
+  await until(() => evaluate(`document.querySelector('#selftest-status').textContent`),
+    t => /(\d+) of \1 self-tests passed/.test(t), 'self-test panel');
+  assert.equal(await evaluate(`document.querySelectorAll('#selftest-list li.fail').length`), 0);
+  const passedCount = await evaluate(`document.querySelectorAll('#selftest-list li.pass').length`);
+  console.log(`In-page self-test runner: ${passedCount} passed, 0 failed.`);
+
   await until(() => evaluate(`navigator.serviceWorker.controller?.scriptURL.endsWith('/coldchainguard/sw.js')`),
     Boolean, 'offline service worker');
   await send('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
   await navigate(url + '?offline-reload=1');
   assert.equal(await evaluate(`navigator.onLine`), false);
   assert.match(await evaluate(`document.querySelector('#decision').textContent`), /avoid both/);
+  assert.equal(await evaluate(`document.querySelectorAll('#rt-body tr').length`), 6);
+  assert.ok(await evaluate(`!!document.querySelector('#rt-chart svg')`));
   assert.deepEqual(issues, { console: [], page: [], external: [], http: [] });
   console.log('Offline reload, keyboard inspection, controls, exports, local verification and sealed handoff passed.');
   console.log('0 console errors, 0 page errors, 0 external page requests, 0 HTTP errors.');

@@ -1,4 +1,4 @@
-const CACHE = 'coldchainguard-v3';
+const CACHE = 'coldchainguard-v4';
 const root = new URL('./', self.location.href);
 const shell = [
   './',
@@ -11,6 +11,13 @@ const shell = [
   'src/model.js',
   'src/thermal.js',
   'src/vvm.js',
+  'src/mkt.js',
+  'src/route.js',
+  'src/routechart.js',
+  'src/sha256.js',
+  'src/certificate.js',
+  'src/bookmark.js',
+  'src/selftest.js',
   'src/exports.js',
   'src/chart.js',
   'src/print.js'

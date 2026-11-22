@@ -8,7 +8,7 @@ const root = new URL('../', import.meta.url);
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 const csp = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
-const route = /^(?:index\.html|styles\.css|sw\.js|icon\.svg|assets\/[a-z0-9-]+\.woff2|src\/[a-z]+\.js)$/;
+const route = /^(?:index\.html|styles\.css|sw\.js|icon\.svg|assets\/[a-z0-9-]+\.woff2|src\/[a-z0-9-]+\.js)$/;
 
 export function serve(port = 0) {
   const server = createServer(async (req, res) => {

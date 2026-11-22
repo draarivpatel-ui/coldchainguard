@@ -3,6 +3,11 @@ import { chart } from './chart.js';
 import { printSheet } from './print.js';
 import { canonical, checkInCalendar, excursionCsv, handoffSummary, makeAudit,
   openHandoff, sealHandoff, verifyAudit } from './exports.js';
+import { CARRIERS, CARRIER_ORDER, compareRoutes, routeDefaults } from './route.js';
+import { routeChart } from './routechart.js';
+import { certificateCsv, certificateMarkdown, signCertificate, verifyCertificate } from './certificate.js';
+import { decodePreset, encodePreset } from './bookmark.js';
+import { SELF_TESTS } from './selftest.js';
 
 const q = id => document.getElementById(id);
 const inputs = ['outage', 'offset', 'doors', 'pcm', 'transfer'];
@@ -12,6 +17,8 @@ const signed = n => n >= 0 ? `+${fixed(n)}` : fixed(n);
 let state = defaults();
 let result;
 let sealRequest = 0;
+let routeState = routeDefaults();
+let comparison;
 
 function loadScenario(scenario) {
   state = defaults(scenario);
@@ -90,7 +97,7 @@ for (const id of inputs) {
   });
 }
 q('hour').addEventListener('input', draw);
-compact.addEventListener('change', draw);
+compact.addEventListener('change', () => { draw(); drawRoute(); });
 q('language').addEventListener('change', renderPrint);
 q('print').addEventListener('click', () => window.print());
 
@@ -141,6 +148,7 @@ q('seal').addEventListener('click', async () => {
 });
 
 function checkHash() {
+  if (location.hash.startsWith('#ccg=')) applyPreset(location.hash);
   q('unseal-box').hidden = !location.hash.startsWith('#handoff=');
   q('opened').hidden = true;
   q('opened').textContent = '';
@@ -160,6 +168,141 @@ q('unseal').addEventListener('click', async () => {
   } catch { status('Handoff could not be authenticated. Check the link and the separate key.'); }
 });
 
+/* Route carrier comparator */
+
+const fmtUsd = n => `$${n}`;
+
+function drawRoute() {
+  const graphic = routeChart(comparison, routeState.carrier, Number(q('rt-hour').value), compact.matches);
+  q('rt-chart').innerHTML = graphic.svg;
+  q('rt-cursor').value = graphic.caption;
+  q('rt-hour').setAttribute('aria-valuetext', graphic.caption);
+}
+
+function renderRoute() {
+  comparison = compareRoutes(routeState);
+  const selected = routeState.carrier === 'coldbox' ? comparison.baseline
+    : comparison.options.find(o => o.key === routeState.carrier);
+  q('rt-budget-value').value = fmtUsd(routeState.budget);
+  q('rt-shift-value').value = `${routeState.shift > 0 ? '+' : ''}${routeState.shift} °C`;
+  q('rt-hours-value').value = `${routeState.hours} h`;
+  q('rt-hour').max = Math.max(comparison.baseline.total, selected.total);
+  q('rt-verdict').classList.toggle('risk', selected.flagged > 0);
+  q('rt-verdict').textContent = selected.flagged > 0
+    ? `${selected.flagged} of ${selected.doses} doses on modeled hold`
+    : 'All lots clear both modeled alarms';
+  const worst = Math.max(...selected.lots.map(l => l.stage));
+  const discardAt = selected.lots.reduce((a, l) => Math.min(a, l.heatAt ?? Infinity), Infinity);
+  const metrics = [
+    ['Mean kinetic temperature', `${fixed(selected.mktC)} °C`, `mean ${fixed(selected.meanC)} °C`],
+    ['Coldest payload reading', `${fixed(selected.minT)} °C`, selected.freezeAlert ? 'Freeze alert' : 'No freeze alert'],
+    ['Worst VVM stage', `Stage ${worst}`, discardAt === Infinity ? 'No discard point' : `Stage 3 at h ${fixed(discardAt)}`],
+    ['Potent doses preserved', `${selected.preserved} / ${selected.doses}`, `${fixed(selected.preservedPct)}%`],
+    ['Doses saved per $100', selected.savedPer100 ?? 'n/a',
+      selected.withinBudget === false ? `Over the ${fmtUsd(routeState.budget)} cap` : `${fmtUsd(selected.costUsd)} per route`]
+  ];
+  q('rt-metrics').innerHTML = metrics.map(([label, value, context]) =>
+    `<div><dt>${label}</dt><dd><strong>${value}</strong> <span>${context}</span></dd></div>`).join('');
+  q('rt-note').textContent = `${CARRIERS[selected.key].summary} Baseline holds ${comparison.baseline.preserved} of ${comparison.baseline.doses} doses in this scenario.`;
+  const cell = (v, label, cls = '') => `<td class="${cls}" data-label="${label}">${v}</td>`;
+  const row = (c, isBase) => `<tr class="${c.key === routeState.carrier ? 'chosen' : ''}${isBase ? ' baseline' : ''}${c.withinBudget === false ? ' over' : ''}">` +
+    `<th scope="row">${c.name}</th>${cell(fmtUsd(c.costUsd), 'Cost')}` +
+    `${cell(isBase ? 'baseline' : c.withinBudget ? 'fits' : 'over cap', 'Budget')}` +
+    `${cell(`${fixed(c.mktC)} °C`, 'MKT')}${cell(`${fixed(c.meanC)} °C`, 'Mean')}${cell(`${fixed(c.minT)} °C`, 'Min')}` +
+    `${cell(c.freezeAlert ? 'alert' : 'clear', 'Freeze', c.freezeAlert ? 'bad' : 'good')}` +
+    `${cell(`S${Math.max(...c.lots.map(l => l.stage))}`, 'Worst stage')}` +
+    `${cell(`${c.preserved} / ${c.doses}`, 'Potent doses')}${cell(c.savedPer100 ?? '—', 'Saved / $100')}` +
+    `<td data-label="Select"><button type="button" class="rowbtn" data-route-carrier="${c.key}"${c.key === routeState.carrier ? ' disabled' : ''}>View</button></td></tr>`;
+  q('rt-body').innerHTML = row(comparison.baseline, true) + comparison.options.map(o => row(o, false)).join('');
+  q('rt-link').value = new URL(encodePreset(routeState), location.href).href;
+  drawRoute();
+}
+
+for (const [id, key] of [['rt-budget', 'budget'], ['rt-shift', 'shift'], ['rt-hours', 'hours']]) {
+  q(id).addEventListener('input', () => { routeState = { ...routeState, [key]: Number(q(id).value) }; renderRoute(); });
+}
+q('rt-carrier').innerHTML = CARRIER_ORDER.map(k =>
+  `<option value="${k}">${CARRIERS[k].name}</option>`).join('');
+q('rt-budget').value = routeState.budget;
+q('rt-shift').value = routeState.shift;
+q('rt-hours').value = routeState.hours;
+q('rt-carrier').value = routeState.carrier;
+q('rt-carrier').addEventListener('input', () => { routeState = { ...routeState, carrier: q('rt-carrier').value }; renderRoute(); });
+document.querySelectorAll('[name="route-scenario"]').forEach(radio =>
+  radio.addEventListener('change', () => { routeState = { ...routeState, scenario: radio.value }; renderRoute(); }));
+q('rt-body').addEventListener('click', event => {
+  const key = event.target.dataset?.routeCarrier;
+  if (key) {
+    q('rt-carrier').value = key;
+    routeState = { ...routeState, carrier: key };
+    renderRoute();
+  }
+});
+q('rt-hour').addEventListener('input', drawRoute);
+q('rt-bookmark').addEventListener('click', async () => {
+  const link = new URL(encodePreset(routeState), location.href);
+  history.replaceState(null, '', link.hash);
+  q('rt-link').value = link.href;
+  q('rt-link').select();
+  try { await navigator.clipboard.writeText(link.href); } catch { /* the field stays selected for manual copy */ }
+});
+
+/* Signed excursion certificate */
+
+document.querySelectorAll('[data-cert]').forEach(button => button.addEventListener('click', () => {
+  try {
+    const extension = button.dataset.cert;
+    const bundle = signCertificate(comparison);
+    const types = { json: 'application/json', csv: 'text/csv', md: 'text/markdown' };
+    const body = extension === 'json' ? `${canonical(bundle)}\n`
+      : extension === 'csv' ? certificateCsv(bundle) : certificateMarkdown(bundle);
+    download(`coldchainguard-certificate-${comparison.input.scenario}.${extension}`, body, types[extension]);
+    status(`Prepared signed ${extension.toUpperCase()} certificate for the fictional comparison.`);
+  } catch (error) { status(error.message); }
+}));
+
+q('cert-verify').addEventListener('change', async () => {
+  const file = q('cert-verify').files[0];
+  if (!file) return;
+  try {
+    if (file.size > 2_000_000) throw new Error('Certificate exceeds 2 MB.');
+    const ok = verifyCertificate(JSON.parse(await file.text()));
+    status(ok ? 'Certificate verified: digest and deterministic replay match.'
+      : 'Certificate did not match. Do not rely on this file.');
+  } catch { status('Could not verify. Choose a ColdChainGuard certificate JSON under 2 MB.'); }
+});
+
+/* In-page self-tests */
+
+q('run-selftests').addEventListener('click', () => {
+  const list = q('selftest-list');
+  let passed = 0;
+  list.innerHTML = '';
+  for (const t of SELF_TESTS) {
+    let ok = false;
+    try { ok = t.run() === true; } catch { ok = false; }
+    passed += ok ? 1 : 0;
+    const li = document.createElement('li');
+    li.className = ok ? 'pass' : 'fail';
+    li.textContent = `${t.name}: ${ok ? 'pass' : 'fail'}`;
+    list.append(li);
+  }
+  q('selftest-status').textContent = `${passed} of ${SELF_TESTS.length} self-tests passed.`;
+});
+
+function applyPreset(hash) {
+  const preset = decodePreset(hash);
+  if (!preset) return false;
+  routeState = preset;
+  document.querySelector(`input[name="route-scenario"][value="${preset.scenario}"]`).checked = true;
+  q('rt-budget').value = preset.budget;
+  q('rt-shift').value = preset.shift;
+  q('rt-hours').value = preset.hours;
+  q('rt-carrier').value = preset.carrier;
+  renderRoute();
+  return true;
+}
+
 q('method').innerHTML = `<p>WHO PQS E006/IN05.4 Table 1a sets the calibration pairs. VVM2 uses 37 and 5 °C.
 VVM7, VVM14 and VVM30 use 37 and 25 °C. Their 5 °C values are minimums, not fit points.
 The meter integrates a first-order indicator rate from each fictional lot's assigned starting exposure.</p>
@@ -173,6 +316,7 @@ and staffed half-hour slots, ranking doses without hold before freeze alarms and
 A trace still in band at hour 72 is capped at 72 hours.</p>`;
 
 loadScenario('monsoon');
+renderRoute();
 checkHash();
 if ('serviceWorker' in navigator) {
   const refresh = () => { q('offline').textContent = navigator.serviceWorker.controller ? 'Offline ready' : 'Online session'; };

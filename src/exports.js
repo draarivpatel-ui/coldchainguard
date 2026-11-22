@@ -18,7 +18,7 @@ export async function sha256(s) {
     n => n.toString(16).padStart(2, '0')).join('');
 }
 
-function auditValue(x) {
+export function auditValue(x) {
   // Quantize numerical outputs for reproducibility across JavaScript engines.
   if (typeof x === 'number') return Number(x.toFixed(8));
   if (Array.isArray(x)) return x.map(auditValue);
