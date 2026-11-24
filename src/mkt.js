@@ -2,7 +2,7 @@ import { GAS_CONSTANT, GAUSS } from './vvm.js';
 
 // Mean kinetic temperature on the Arrhenius kernel exp(-deltaH / (R T)).
 // The activation energy is a disclosed planning value, not a fitted
-// product parameter. deltaH / R is about 10001 K here, near the
+// product parameter. deltaH / R is about 10000 K here, matching the
 // conventional 10000 K used in pharmaceutical MKT tables.
 export const MKT_DELTA_H = 83144.72;
 export const MKT_SLOPE = MKT_DELTA_H / GAS_CONSTANT;

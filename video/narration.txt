@@ -1,4 +1,4 @@
-ColdChainGuard is an offline workbench for rehearsing vaccine cold chain failures before they happen, on fictional lots only. It is a plain web page with no runtime dependencies, and once loaded it runs with the network disabled. All 397 automated tests pass, and headless browser checks at desktop and mobile widths confirm the action sheet prints one page in each language.
+ColdChainGuard is an offline workbench for rehearsing vaccine cold chain failures before they happen, on fictional lots only. It is a plain web page with no runtime dependencies, and once loaded it runs with the network disabled. All 690 automated tests pass, and headless browser checks at desktop and mobile widths confirm the action sheet prints one page in each language.
 
 The Monsoon outage preset opens a rural solar fridge after a 48 hour power cut. The trace compares the unmanaged coral line against the optimized mint line inside the 2 to 8 degree Celsius band. Unmanaged, 120 of 560 doses land on modeled hold; the optimized plan holds zero doses and its first band exit is capped at the 72 hour mark.
 
