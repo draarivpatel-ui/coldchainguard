@@ -1,11 +1,14 @@
-import { wearCurve } from './route.js';
+import { SAMPLES_PER_HOUR, wearCurve } from './route.js';
 
 const num = v => v.toFixed(2);
 const temp = v => `${v.toFixed(1)} °C`;
 
 function at(segments, time) {
-  const s = segments.find(seg => time < seg.h1) ?? segments.at(-1);
-  return s.t0 + (s.t1 - s.t0) * (time - s.h0) / (s.h1 - s.h0 || 1);
+  const last = segments.at(-1);
+  if (!last || time < 0 || time > last.h1 + 1e-9) return null;
+  const s = segments.find(seg => time < seg.h1) ?? last;
+  const clamped = Math.min(time, s.h1);
+  return s.t0 + (s.t1 - s.t0) * (clamped - s.h0) / (s.h1 - s.h0 || 1);
 }
 
 // Two stacked panels: payload temperature across the four supply-chain legs,
@@ -38,7 +41,7 @@ export function routeChart(comparison, carrierKey, hour, compact) {
   const tracePath = segments => segments.map(({ h0, h1, t0, t1 }, i) =>
     `${i === 0 ? 'M' : 'L'}${num(x(h0))} ${num(y(t0))}L${num(x(h1))} ${num(y(t1))}`).join('');
   const wearPath = points => points.map((f, i) =>
-    `${i === 0 ? 'M' : 'L'}${num(x(i / 4))} ${num(wy(f))}`).join('');
+    `${i === 0 ? 'M' : 'L'}${num(x(i / SAMPLES_PER_HOUR))} ${num(wy(f))}`).join('');
 
   // Same lot on both curves: the baseline's most worn lot keeps the comparison honest.
   const wearLot = baseline.lots.find(l => l.name === baseline.worstKey);
@@ -69,9 +72,15 @@ export function routeChart(comparison, carrierKey, hour, compact) {
   const xs = x(shown);
   const u = at(baseline.segments, shown);
   const o = at(option.segments, shown);
-  const i = Math.min(Math.floor(shown * 4), wearB.length - 1);
-  const caption = `h ${shown.toFixed(2)} · Cold box ${temp(u)} · ${option.name} ${temp(o)}` +
-    ` · ${wearLot.name} wear ${(100 * wearB[i]).toFixed(0)}% vs ${(100 * wearO[i]).toFixed(0)}%`;
+  const wearIndex = points => Math.min(Math.floor(shown * SAMPLES_PER_HOUR), points.length - 1);
+  const iB = wearIndex(wearB);
+  const iO = wearIndex(wearO);
+  const baseTemp = u === null ? `Cold box complete at h ${baseline.total.toFixed(2)}` : `Cold box ${temp(u)}`;
+  const optionTemp = o === null ? `${option.name} complete at h ${option.total.toFixed(2)}` : `${option.name} ${temp(o)}`;
+  const baseWear = u === null ? 'complete' : `${(100 * wearB[iB]).toFixed(0)}%`;
+  const optionWear = o === null ? 'complete' : `${(100 * wearO[iO]).toFixed(0)}%`;
+  const caption = `h ${shown.toFixed(2)} · ${baseTemp} · ${optionTemp}` +
+    ` · ${wearLot.name} wear ${baseWear} vs ${optionWear}`;
   return {
     caption,
     svg: `<svg viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="route-graph-title route-graph-desc">
@@ -88,10 +97,10 @@ export function routeChart(comparison, carrierKey, hour, compact) {
       <path class="wear-base" d="${wearPath(wearB)}"/><path class="wear-best" d="${wearPath(wearO)}"/>
       ${cross(wearLot, 'wear-cross-b')}${cross(optionLot, 'wear-cross-i')}
       ${line('cursor-rule', xs, tTop, xs, wBase)}
-      <circle class="cursor-base" cx="${num(xs)}" cy="${num(y(u))}" r="4"/>
-      <circle class="cursor-best" cx="${num(xs)}" cy="${num(y(o))}" r="4"/>
-      <circle class="cursor-base" cx="${num(xs)}" cy="${num(wy(wearB[i]))}" r="3.5"/>
-      <circle class="cursor-best" cx="${num(xs)}" cy="${num(wy(wearO[i]))}" r="3.5"/>
+      ${u === null ? '' : `<circle class="cursor-base" cx="${num(xs)}" cy="${num(y(u))}" r="4"/>`}
+      ${o === null ? '' : `<circle class="cursor-best" cx="${num(xs)}" cy="${num(y(o))}" r="4"/>`}
+      ${u === null ? '' : `<circle class="cursor-base" cx="${num(xs)}" cy="${num(wy(wearB[iB]))}" r="3.5"/>`}
+      ${o === null ? '' : `<circle class="cursor-best" cx="${num(xs)}" cy="${num(wy(wearO[iO]))}" r="3.5"/>`}
     </svg>`
   };
 }

@@ -50,7 +50,7 @@ export function normalize(input) {
 
 export function withTransfer(trace, at) {
   if (at === null) return trace;
-  if (!Number.isFinite(at) ||
+  if (!Number.isFinite(at) || at < 0 || at > HOURS ||
       Math.abs(at * STEPS_PER_HOUR - Math.round(at * STEPS_PER_HOUR)) > 1e-9) {
     throw new RangeError('Transfer time must lie on the five-minute grid');
   }

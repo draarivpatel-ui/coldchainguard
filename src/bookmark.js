@@ -3,7 +3,7 @@ import { CARRIERS, ROUTE_SCENARIOS, normalizeRouteInput } from './route.js';
 // URL-hash preset format: #ccg=<scenario>.b<budget>.a<shift>.h<hours>[.c<carrier>]
 // Compact, human-readable and fully validated on load.
 
-const FIELD = /^#ccg=([a-z]+)\.b(\d+)\.a(-?\d+)\.h(\d+)(?:\.c([a-z0-9]+))?$/;
+const FIELD = /^#ccg=([a-z]+)\.b(0|[1-9]\d*)\.a(0|-?[1-9]\d*)\.h(0|[1-9]\d*)(?:\.c([a-z0-9]+))?$/;
 
 export function encodePreset(input) {
   const v = normalizeRouteInput(input);

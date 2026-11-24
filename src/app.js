@@ -211,7 +211,7 @@ function renderRoute() {
     `${cell(`${fixed(c.mktC)} °C`, 'MKT')}${cell(`${fixed(c.meanC)} °C`, 'Mean')}${cell(`${fixed(c.minT)} °C`, 'Min')}` +
     `${cell(c.freezeAlert ? 'alert' : 'clear', 'Freeze', c.freezeAlert ? 'bad' : 'good')}` +
     `${cell(`S${Math.max(...c.lots.map(l => l.stage))}`, 'Worst stage')}` +
-    `${cell(`${c.preserved} / ${c.doses}`, 'Potent doses')}${cell(c.savedPer100 ?? '—', 'Saved / $100')}` +
+    `${cell(`${c.preserved} / ${c.doses}`, 'Potent doses')}${cell(c.savedPer100 ?? 'n/a', 'Saved / $100')}` +
     `<td data-label="Select"><button type="button" class="rowbtn" data-route-carrier="${c.key}"${c.key === routeState.carrier ? ' disabled' : ''}>View</button></td></tr>`;
   q('rt-body').innerHTML = row(comparison.baseline, true) + comparison.options.map(o => row(o, false)).join('');
   q('rt-link').value = new URL(encodePreset(routeState), location.href).href;

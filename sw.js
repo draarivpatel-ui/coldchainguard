@@ -1,4 +1,4 @@
-const CACHE = 'coldchainguard-v4';
+const CACHE = 'coldchainguard-v5';
 const root = new URL('./', self.location.href);
 const shell = [
   './',

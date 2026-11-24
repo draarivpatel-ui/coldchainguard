@@ -31,6 +31,19 @@ test('carrier defaults to pcm5 when omitted from the hash', () => {
   assert.equal(v.carrier, 'pcm5');
 });
 
+test('non-canonical leading zeroes are rejected instead of aliasing a preset', () => {
+  for (const hash of [
+    '#ccg=heatwave.b0500.a0.h16.cpcm5',
+    '#ccg=heatwave.b500.a00.h16.cpcm5',
+    '#ccg=heatwave.b500.a-03.h16.cpcm5',
+    '#ccg=heatwave.b500.a-0.h16.cpcm5',
+    '#ccg=heatwave.b500.a0.h016.cpcm5'
+  ]) assert.equal(decodePreset(hash), null);
+  assert.deepEqual(decodePreset('#ccg=heatwave.b0.a0.h8.cpcm5'), {
+    scenario: 'heatwave', budget: 0, shift: 0, hours: 8, carrier: 'pcm5'
+  });
+});
+
 for (const carrier of CARRIER_ORDER) {
   test(`every carrier key is bookmarkable: ${carrier}`, () => {
     const v = decodePreset(encodePreset({ scenario: 'freeze', budget: 999, shift: 0, hours: 16, carrier }));

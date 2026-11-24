@@ -131,6 +131,9 @@ test('transfer creates a discontinuity and does not spread pre-transfer heat int
   assert.deepEqual(excursions(moved, 8, 'above'), [{ start: 0, end: 1, hours: 1 }]);
   assert.throws(() => withTransfer(unmoved, 1.02), RangeError);
   assert.throws(() => withTransfer(unmoved, '1'), RangeError);
+  for (const bad of [-0.25, 72.25, -Infinity, Infinity]) {
+    assert.throws(() => withTransfer(unmoved, bad), RangeError);
+  }
 });
 test('heat endpoint starts at zero for an exhausted lot', () => {
   const r = assess([segment(0, 72, 5)], [{ name: 'Example', vvm: 'VVM2', spent: 1, freezeSensitive: false, doses: 1 }]);
