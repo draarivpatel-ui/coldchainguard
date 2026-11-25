@@ -54,7 +54,8 @@ export function routeChart(comparison, carrierKey, hour, compact) {
 
   const legMarks = bounds.flatMap((b, i) => {
     const parts = i < bounds.length - 1 ? [line('leg-rule', x(b.h1), tTop, x(b.h1), wBase)] : [];
-    parts.push(label((x(b.h0) + x(b.h1)) / 2, tTop - 6, b.name, 'middle', 'leg-text'));
+    const row = compact && i % 2 === 1 ? tTop - 20 : tTop - 6;
+    parts.push(label((x(b.h0) + x(b.h1)) / 2, row, b.name, 'middle', 'leg-text'));
     return parts;
   });
   const grid = [];
