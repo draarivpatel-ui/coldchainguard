@@ -24,3 +24,29 @@ test('the wide route table is a positioned scroll container', async () => {
   assert.match(rule, /position:\s*relative/);
   assert.match(rule, /overflow-x:\s*auto/);
 });
+
+test('form controls keep AA-visible borders and 44px touch targets', async () => {
+  const css = await readFile(new URL('styles.css', root), 'utf8');
+  const channel = value => {
+    const srgb = value / 255;
+    return srgb <= 0.04045 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
+  };
+  const luminance = hex => {
+    const n = Number.parseInt(hex.slice(1), 16);
+    return 0.2126 * channel((n >> 16) & 255) + 0.7152 * channel((n >> 8) & 255) + 0.0722 * channel(n & 255);
+  };
+  const ratio = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  assert.match(css, /--control-rule:\s*#687568/);
+  assert.ok(ratio(luminance('#687568'), luminance('#ffffff')) >= 3);
+  assert.match(css, /\.controls input\[type='range'\][^{]*\{[^}]*height:\s*44px[^}]*min-height:\s*44px/);
+  assert.match(css, /\.scrub input[^{]*\{[^}]*height:\s*44px[^}]*min-height:\s*44px/);
+  assert.match(css, /\.controls select,\s*\.controls input\[type='datetime-local'\]\s*\{[^}]*min-height:\s*44px/);
+  assert.match(css, /\.rowbtn\s*\{[^}]*min-height:\s*44px/);
+  assert.match(css, /\.exports-grid input:focus-within[^}]*box-shadow:\s*0 0 0 2px var\(--mint-ink\)/s);
+});
+
+test('the print safety block cannot split across a page break', async () => {
+  const css = await readFile(new URL('styles.css', root), 'utf8');
+  const rule = /#print-sheet \.print-safety\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
+  assert.match(rule, /break-inside:\s*avoid/);
+});

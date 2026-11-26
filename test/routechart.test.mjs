@@ -22,3 +22,9 @@ test('cursor still reads both interventions inside the shorter route horizon', (
   assert.doesNotMatch(graphic.caption, /NaN|undefined/);
   assert.equal(count(graphic.svg, 'cursor-best'), 2);
 });
+
+test('compact route chart leaves left margin for the 100 percent wear label', () => {
+  const graphic = routeChart(compareRoutes(routeDefaults('outage')), 'pcm5', 12, true);
+  assert.match(graphic.svg, /<text class="axis-text" x="52\.00" y="[^"]+" text-anchor="end">100%<\/text>/);
+  assert.doesNotMatch(graphic.svg, /<text class="axis-text" x="40\.00"[^>]*>100%<\/text>/);
+});

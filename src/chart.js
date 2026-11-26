@@ -35,7 +35,7 @@ export function chart(result, hour, compact) {
     .map(h => line('grid', x(h), top, x(h), base) + label(x(h), base + 22, `${h}`, h === 72 ? 'end' : 'middle'));
   return {
     caption: `h ${hour.toFixed(2)}  ·  Unmanaged ${temp(u)}  ·  Optimized ${temp(o)}`,
-    svg: `<svg viewBox="0 0 ${width} ${compact ? 314 : 305}" role="img" aria-labelledby="graph-title graph-description">
+    svg: `<svg viewBox="0 0 ${width} ${compact ? 326 : 312}" role="img" aria-labelledby="graph-title graph-description">
       <title id="graph-title">72-hour temperature comparison</title>
       <desc id="graph-description">Chamber temperatures for both plans. The target band is 2 to 8 degrees Celsius. Use the hour slider for numerical readings.</desc>
       <rect class="band" x="${left}" y="${num(y(8))}" width="${right - left}" height="${num(y(2) - y(8))}"/>

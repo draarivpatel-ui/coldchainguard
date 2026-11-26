@@ -146,7 +146,7 @@ is presented as validated equipment.
 
 ## Evaluation boundary
 
-The 695-test suite checks the reference endpoints, physical bookkeeping, analytic
+The 700-test suite checks the reference endpoints, physical bookkeeping, analytic
 RC convergence, interpolated alarm durations, seeded input variation,
 optimizer dominance, export formats and cryptographic rejection cases, plus the
 comparator's MKT Jensen inequality, VVM wear monotonicity, freeze-alarm

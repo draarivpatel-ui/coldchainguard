@@ -20,7 +20,7 @@ export function routeChart(comparison, carrierKey, hour, compact) {
     : comparison.options.find(o => o.key === carrierKey) ?? baseline;
   const bounds = option.bounds;
   const total = Math.max(baseline.total, option.total);
-  const left = 46;
+  const left = compact ? 58 : 46;
   const width = compact ? 475 : 840;
   const right = width - 15;
   const tTop = compact ? 34 : 26;

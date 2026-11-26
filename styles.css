@@ -24,6 +24,7 @@
   --coral-ink: #a63a24;
   --panel: #faf7ec;
   --muted-ink: #48594f;
+  --control-rule: #687568;
   --line-on-dark: #27463f;
   --text-on-dark: #e7e1cd;
   --mono: 'SF Mono', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace;
@@ -273,7 +274,7 @@ main > section > h2 { border-bottom: 2px solid var(--rule); padding-bottom: 6px;
   font-size: 14px;
   color: #cfe0d2;
 }
-.scrub input { flex: 1; min-height: 32px; accent-color: var(--mint); }
+.scrub input { flex: 1; height: 44px; min-height: 44px; accent-color: var(--mint); }
 
 /* Route comparator instrument */
 .instrument h3 {
@@ -344,13 +345,13 @@ main > section > h2 { border-bottom: 2px solid var(--rule); padding-bottom: 6px;
 .bookmark-label input {
   display: block;
   width: 100%;
-  min-height: 40px;
+  min-height: 44px;
   margin-top: 4px;
   padding: 6px 8px;
   font: 12.5px var(--mono);
   color: var(--ink);
   background: #fff;
-  border: 1px solid var(--rule);
+  border: 1px solid var(--control-rule);
   border-radius: 6px;
 }
 
@@ -386,7 +387,7 @@ main > section > h2 { border-bottom: 2px solid var(--rule); padding-bottom: 6px;
 .rt-table td.good { color: var(--mint-ink); font-weight: 700; }
 .rt-table td.bad { color: var(--coral-ink); font-weight: 700; }
 .rowbtn {
-  min-height: 30px;
+  min-height: 44px;
   padding: 3px 12px;
   font-size: 12px;
   letter-spacing: 0.07em;
@@ -477,16 +478,16 @@ main > section > h2 { border-bottom: 2px solid var(--rule); padding-bottom: 6px;
   color: var(--mint-ink);
   font-variant-numeric: tabular-nums;
 }
-.controls input[type='range'] { width: 100%; margin: 2px 0; accent-color: var(--mint-ink); }
+.controls input[type='range'] { width: 100%; height: 44px; min-height: 44px; margin: 0; accent-color: var(--mint-ink); }
 .controls select,
 .controls input[type='datetime-local'] {
   width: 100%;
-  min-height: 40px;
+  min-height: 44px;
   padding: 4px 8px;
   font: inherit;
   color: var(--ink);
   background: #fff;
-  border: 1px solid var(--rule);
+  border: 1px solid var(--control-rule);
   border-radius: 6px;
 }
 .controls .check {
@@ -607,12 +608,19 @@ meter:-moz-meter-sub-sub-optimum::-moz-meter-bar { background: var(--coral-ink);
   font: inherit;
   color: var(--ink);
   background: #fff;
-  border: 1px solid var(--rule);
+  border: 1px solid var(--control-rule);
   border-radius: 6px;
 }
 .exports-grid input[readonly] { font-family: var(--mono); font-size: 12.5px; }
 .exports-grid input#open-key { font-family: var(--mono); font-size: 13px; }
 .exports-grid input[type='file'] { padding: 9px 8px; }
+.controls input:focus, .controls select:focus,
+.exports-grid input:focus, .exports-grid select:focus,
+.exports-grid input:focus-within,
+.bookmark-label input:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--mint-ink);
+}
 .exports-grid .buttons { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 2px; }
 .exports-grid .buttons button { flex: 1 1 120px; padding-inline: 10px; }
 #sealed label, #unseal-box label { margin-top: 12px; }
@@ -722,7 +730,7 @@ main { padding-bottom: 48px; }
   #print-sheet tr { break-inside: avoid; }
   #print-sheet table { border-collapse: collapse; width: 100%; }
   #print-sheet th, #print-sheet td { border: 0.75pt solid black; padding: 3pt 5pt; text-align: left; }
-  #print-sheet .print-safety { border: 1.5pt solid black; padding: 6pt 8pt; }
+  #print-sheet .print-safety { border: 1.5pt solid black; padding: 6pt 8pt; break-inside: avoid; }
   #print-sheet .print-meta { font-size: 9pt; color: black; }
   #print-sheet ol { padding-left: 18pt; }
 }
