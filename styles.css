@@ -354,8 +354,10 @@ main > section > h2 { border-bottom: 2px solid var(--rule); padding-bottom: 6px;
   border-radius: 6px;
 }
 
-/* Comparator table */
-.rt-table-wrap { margin-top: 14px; overflow-x: auto; min-width: 0; }
+/* Comparator table. The wrapper is the scroll container and the containing
+   block for the visually hidden labels inside the cells; without it those
+   absolutely positioned labels escape the clip and widen a phone viewport. */
+.rt-table-wrap { position: relative; margin-top: 14px; overflow-x: auto; min-width: 0; }
 .rt-table {
   width: 100%;
   border-collapse: collapse;
@@ -509,6 +511,15 @@ button {
 }
 button:hover { background: #1a3c39; }
 button:active { transform: translateY(1px); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  button:active { transform: none; }
+}
 .controls > button { align-self: stretch; }
 
 /* Lot ledger */
