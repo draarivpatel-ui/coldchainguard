@@ -146,11 +146,12 @@ is presented as validated equipment.
 
 ## Evaluation boundary
 
-The 700-test suite checks the reference endpoints, physical bookkeeping, analytic
-RC convergence, interpolated alarm durations, seeded input variation,
-optimizer dominance, export formats and cryptographic rejection cases, plus the
-comparator's MKT Jensen inequality, VVM wear monotonicity, freeze-alarm
-invariant, route-stage bookkeeping, SHA-256 known-answer vectors, certificate
+The 708-test unit suite and six deterministic property fuzz tests check the
+reference endpoints, physical bookkeeping, analytic RC convergence,
+interpolated alarm durations, seeded input variation, optimizer dominance,
+export formats and cryptographic rejection cases, plus the comparator's MKT
+Jensen inequality, VVM wear monotonicity, freeze-alarm invariant,
+route-stage bookkeeping, SHA-256 known-answer vectors, certificate
 tamper rejection, CSV escaping and hash-preset round trips. The in-page
 **Run self-tests** panel executes the same invariant proofs live.
 Ramp integration is compared with a converged composite Simpson reference.
