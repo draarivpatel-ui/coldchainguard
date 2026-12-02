@@ -126,10 +126,11 @@ export function routeTrace(input, carrierKey) {
   let h = 0;
   let t = 5;
   for (const { leg, hours, p } of legParams(input, carrierKey)) {
+    const tStart = t;
     const n = Math.round(hours * SAMPLES_PER_HOUR);
     bounds.push({ key: leg.key, name: leg.name, h0: h, h1: h + n / SAMPLES_PER_HOUR });
     for (let i = 0; i < n; i++) {
-      const t1 = legTempAt(p, t, (i + 1) / SAMPLES_PER_HOUR);
+      const t1 = legTempAt(p, tStart, (i + 1) / SAMPLES_PER_HOUR);
       segments.push({ h0: h + i / SAMPLES_PER_HOUR, h1: h + (i + 1) / SAMPLES_PER_HOUR, t0: t, t1 });
       t = t1;
     }

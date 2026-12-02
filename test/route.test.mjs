@@ -72,6 +72,52 @@ test('a leg without holdover relaxes exponentially toward equilibrium', () => {
   close(legTempAt(p, 5, 10), 30 + (5 - 30) * Math.exp(-2));
 });
 
+for (const scenario of Object.keys(ROUTE_SCENARIOS)) {
+  test(`${scenario} baseline trace samples the analytic curve from each leg start`, () => {
+    const input = { ...routeDefaults(scenario), shift: 6, hours: 11 };
+    const { segments, bounds } = routeTrace(input, 'coldbox');
+    let tStart = 5;
+    for (const bound of bounds) {
+      const p = ROUTE_SCENARIOS[scenario].legs[bound.key];
+      const eq = p.eq + (bound.key === 'depot' ? 0 : input.shift);
+      const samples = segments.filter(s => s.h0 >= bound.h0 && s.h1 <= bound.h1);
+      for (const s of samples) {
+        close(s.t0, eq + (tStart - eq) * Math.exp(-(s.h0 - bound.h0) / p.tau));
+        close(s.t1, eq + (tStart - eq) * Math.exp(-(s.h1 - bound.h0) / p.tau));
+      }
+      tStart = eq + (tStart - eq) * Math.exp(-(bound.h1 - bound.h0) / p.tau);
+    }
+    for (let i = 1; i < segments.length; i++) assert.equal(segments[i].t0, segments[i - 1].t1);
+  });
+}
+
+for (const scenario of ['heatwave', 'freeze']) {
+  for (const carrier of ['pcm5', 'iceguard', 'pqskit']) {
+    test(`${scenario} ${carrier} trace preserves the holdover curve through expiry`, () => {
+      const input = { ...routeDefaults(scenario), shift: 2, hours: 28 };
+      const { segments, bounds } = routeTrace(input, carrier);
+      const p = { ...ROUTE_SCENARIOS[scenario].legs.lastmile, ...CARRIERS[carrier].legs.lastmile };
+      const eq = p.eq + input.shift;
+      const settle = Math.max(0.2, p.tau * 0.5);
+      const bound = bounds.find(b => b.key === 'lastmile');
+      const samples = segments.filter(s => s.h0 >= bound.h0 && s.h1 <= bound.h1);
+      const tStart = samples[0].t0;
+      const atCut = p.holdC + (tStart - p.holdC) * Math.exp(-p.holdH / settle);
+      assert.ok(samples.some(s => s.h1 - bound.h0 === p.holdH));
+      assert.ok(samples.some(s => s.h0 - bound.h0 === p.holdH));
+      for (const s of samples) {
+        const elapsed = s.h1 - bound.h0;
+        const expected = elapsed <= p.holdH
+          ? p.holdC + (tStart - p.holdC) * Math.exp(-elapsed / settle)
+          : eq + (atCut - eq) * Math.exp(-(elapsed - p.holdH) / p.tau);
+        close(s.t1, Math.max(p.floor ?? -Infinity, expected));
+      }
+      const clinicStart = segments.find(s => s.h0 === bound.h1);
+      assert.equal(clinicStart.t0, samples.at(-1).t1);
+    });
+  }
+}
+
 test('freeze scenario: baseline crosses 0 C but the guard and kit stay above it', () => {
   const input = routeDefaults('freeze');
   const alert = key => assessRoute(routeTrace(input, key).segments, ROUTE_LOTS, 0.8).freezeAlert;
