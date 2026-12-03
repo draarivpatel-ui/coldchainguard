@@ -90,6 +90,10 @@ function render() {
 document.querySelectorAll('[name="scenario"]').forEach(radio =>
   radio.addEventListener('change', () => loadScenario(radio.value)));
 q('reset').addEventListener('click', () => loadScenario(state.scenario));
+q('hard-case').addEventListener('click', () => {
+  document.querySelector('input[name="scenario"][value="dome"]').checked = true;
+  loadScenario('dome');
+});
 for (const id of inputs) {
   q(id).addEventListener('input', () => {
     state = { ...state, [id]: id === 'transfer' ? q(id).checked : id === 'pcm' ? q(id).value : Number(q(id).value) };

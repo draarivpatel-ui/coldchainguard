@@ -130,10 +130,20 @@ try {
     select.dispatchEvent(new Event('change', {bubbles:true}));
     return document.querySelector('#print-sheet').lang;
   })()`);
-  const shot = async path => {
-    await evaluate('window.scrollTo(0, 0); document.fonts.ready.then(() => true)');
+  // Without a selector the capture is the top of the page. With one it is the
+  // whole element, even where that element is taller than the viewport.
+  const shot = async (path, selector) => {
+    const region = `(() => {
+      const r = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();
+      return { x: 0, y: r.top + scrollY, width: document.documentElement.clientWidth, height: Math.ceil(r.height), scale: 1 };
+    })()`;
+    await evaluate(selector ? `document.querySelector(${JSON.stringify(selector)}).scrollIntoView({ block: 'start' })`
+      : 'window.scrollTo(0, 0)');
+    await evaluate('document.fonts.ready.then(() => true)');
     await pause(220);
-    const result = await send('Page.captureScreenshot', { format: 'png' });
+    const clip = selector ? await evaluate(region) : undefined;
+    const result = await send('Page.captureScreenshot', clip
+      ? { format: 'png', clip, captureBeyondViewport: true } : { format: 'png' });
     await writeFile(new URL(`../docs/${path}`, import.meta.url), Buffer.from(result.data, 'base64'));
   };
 
@@ -167,6 +177,7 @@ try {
     assert.deepEqual(routePanel, { rows: 6, svg: true, legs: 5, wear: 2, metrics: 5 });
     assert.match(await evaluate(`document.querySelector('#rt-link').value`), /#ccg=heatwave\.b500\.a0\.h16\.cpcm5$/);
     if (width === 1440) {
+      await shot('comparator.png', 'section[aria-labelledby="route-title"]');
       await click('[data-route-carrier="pqskit"]');
       assert.equal(await evaluate(`document.querySelector('#rt-carrier').value`), 'pqskit');
       assert.equal(await evaluate(`document.querySelector('#rt-body tr.chosen [data-route-carrier]').dataset.routeCarrier`), 'pqskit');
@@ -175,7 +186,6 @@ try {
         s.value = 'iceguard'; s.dispatchEvent(new Event('input', {bubbles:true})); })()`);
       assert.match(await evaluate(`document.querySelector('#rt-verdict').textContent`), /clear both/);
       assert.match(await evaluate(`document.querySelector('#rt-body tr.baseline').textContent`), /alert/);
-      await shot('comparator.png');
       await click('label:has(input[name="route-scenario"][value="heatwave"])');
       await evaluate(`(() => { const s = document.querySelector('#rt-carrier');
         s.value = 'pcm5'; s.dispatchEvent(new Event('input', {bubbles:true})); })()`);
@@ -186,8 +196,9 @@ try {
     await click('label:has(input[value="outreach"])');
     assert.equal(await evaluate(`document.querySelector('#outage').disabled`), true);
     assert.match(await evaluate(`document.querySelector('#lots').textContent`), /Freeze alarm at h/);
-    if (width === 1280) await shot('excursion.png');
-    await click('label:has(input[value="dome"])');
+    if (width === 1440) await shot('excursion.png', 'main > .bench');
+    await click('#hard-case');
+    assert.equal(await evaluate(`document.querySelector('input[name="scenario"][value="dome"]').checked`), true);
     assert.match(await evaluate(`document.querySelector('#decision').textContent`), /Emergency/);
     assert.ok(await evaluate('document.documentElement.scrollWidth <= innerWidth'));
 

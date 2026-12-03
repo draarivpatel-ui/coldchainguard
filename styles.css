@@ -135,6 +135,30 @@ main > section > h2 { border-bottom: 2px solid var(--rule); padding-bottom: 6px;
 }
 .safety strong { letter-spacing: 0.01em; }
 
+/* Problem statement and the hard-case shortcut */
+.problem {
+  margin: 14px 0 0;
+  padding: 11px 14px;
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-top: 3px solid var(--mint-ink);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.problem strong { color: var(--mint-ink); }
+.hard-case {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 8px 0 0;
+  padding-left: 12px;
+  border-left: 3px solid var(--coral-ink);
+  font-size: 14.5px;
+}
+.hard-case + .safety { margin-top: 8px; }
+
 /* Scenario presets */
 .scenarios {
   display: flex;

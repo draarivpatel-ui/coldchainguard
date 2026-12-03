@@ -7,6 +7,20 @@ interventions across a multi-leg last-mile route, then makes the result
 inspectable and portable. It runs at https://aariv.xyz/coldchainguard/ in any
 modern browser.
 
+A vaccine dose can fail two ways between the depot and the clinic. Heat spends
+a vial monitor's budget, and the modeled freeze alarm follows one uninterrupted
+hour below -0.5 °C. In a 2017 review of 45 cold-chain monitoring studies, the
+share of vaccine exposure to temperatures below the recommended range during
+storage was 33% in wealthier countries and 37.1% in lower income countries
+([Hanson et al., Vaccine](https://doi.org/10.1016/j.vaccine.2016.09.070)).
+That review measured exposure, not doses lost or potency.
+
+The Heat dome blackout is the honest case. Even the best plan leaves 120 of 560
+doses on modeled hold, with the first hold near hour 12.6, before the earliest
+staffed transfer at hour 16, so the workbench asks for an emergency response
+instead of presenting a plan as safe. The **See the hard case** button on the
+first screen opens that preset in one click.
+
 **Education only.** Not a medical device or clinical release authorization.
 For real vaccines, follow physical VVM color checks, calibrated data logger
 readings, and national immunization guidelines. A simulated hold neither proves
@@ -15,13 +29,17 @@ information is accepted or needed.
 
 ## Run and verify
 
-Node.js 22 or later. No install step, runtime packages, hosted APIs, or CDNs.
+Node.js 22 or later. The app, the unit suite and the Chrome check need no
+install step, runtime packages, hosted APIs, or CDNs. Only the optional
+property fuzz suite installs one development dependency.
 
 ```sh
 npm start
 nice -n 15 npm test
 nice -n 15 npm run test:browser
 npm run verify -- coldchainguard-monsoon.json
+npm ci --ignore-scripts
+nice -n 15 npm run test:fuzz
 ```
 
 Open `http://127.0.0.1:4173/coldchainguard/`. For static HTTPS hosting, publish
@@ -118,8 +136,19 @@ The baseline is an unmanaged cold box with unconditioned ice. The five
 interventions are a 5 °C phase-change liner, conditioned ice packs, a solar
 direct-drive clinic fridge, excursion telemetry with an express reroute, and a
 combined last-mile kit. Costs are illustrative planning rates per route, not
-quotes; saved-per-$100 divides modeled preserved doses by that rate. No option
-is presented as validated equipment.
+quotes; the saved per `$100` column divides modeled preserved doses by that
+rate. No option is presented as validated equipment.
+
+![Last-mile carrier comparator in heatwave transit](docs/comparator.png)
+
+In the default heatwave transit at a `$500` budget cap, the unmanaged cold box
+preserves 440 of 560 doses. The conditioned ice-pack freeze guard at an
+illustrative `$90` and the 5 °C phase-change liner at `$160` each preserve all
+560 doses, while the solar clinic fridge at `$420` and the telemetry reroute at
+`$240` preserve no more doses than the baseline in this scenario. The combined
+last-mile kit preserves all 560 doses but exceeds the cap at `$560`. The
+baseline mean kinetic temperature is 25.8 °C against an arithmetic mean of
+18.0 °C, the gap the Jensen inequality proof predicts for a non-constant trace.
 
 ## Exports and boundaries
 
