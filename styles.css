@@ -159,6 +159,59 @@ main > section > h2 { border-bottom: 2px solid var(--rule); padding-bottom: 6px;
 }
 .hard-case + .safety { margin-top: 8px; }
 
+/* Judge demo: one button and a live proof card beside the problem statement */
+.judge { margin-top: 14px; }
+.judge-lead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+#judge-run {
+  flex: none;
+  border-color: var(--mint-ink);
+  background: var(--mint-ink);
+  color: #ffffff;
+}
+#judge-run:hover { background: #0f4a38; }
+.proof {
+  margin-top: 10px;
+  padding: 12px 14px 14px;
+  background: var(--surface);
+  color: var(--text-on-dark);
+  border-radius: 10px;
+  border-top: 3px solid var(--mint);
+}
+.proof-status { margin: 0; font-size: 14px; }
+.proof-verdict {
+  margin: 8px 0 0;
+  font: 600 30px/1.05 var(--display);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--mint);
+}
+.proof-verdict.risk { color: var(--coral); }
+.proof-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px 20px;
+  margin: 12px 0 0;
+}
+.proof-tiles dt {
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mint);
+}
+.proof-tiles dd {
+  margin: 3px 0 0;
+  font: 600 20px/1.2 var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-on-dark);
+}
+
 /* Scenario presets */
 .scenarios {
   display: flex;

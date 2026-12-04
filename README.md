@@ -21,6 +21,14 @@ staffed transfer at hour 16, so the workbench asks for an emergency response
 instead of presenting a plan as safe. The **See the hard case** button on the
 first screen opens that preset in one click.
 
+**Run 30s Judge Demo** sits beside the problem statement. One press replays the
+Monsoon outage, the Outreach carrier and the Heat dome blackout, ten seconds
+each, on the same model that drives the workbench. A live proof card shows the
+measured doses on hold, freeze alarm intervals, band exit time and the number of
+plans the model ranked for each incident, then totals them. It ends on the
+honest result, with the Heat dome blackout still on emergency hold. Touching a
+preset or an assumption stops the demo and hands control back.
+
 **Education only.** Not a medical device or clinical release authorization.
 For real vaccines, follow physical VVM color checks, calibrated data logger
 readings, and national immunization guidelines. A simulated hold neither proves
@@ -175,7 +183,7 @@ baseline mean kinetic temperature is 25.8 °C against an arithmetic mean of
 
 ## Evaluation boundary
 
-The 708-test unit suite and six deterministic property fuzz tests check the
+The 724-test unit suite and six deterministic property fuzz tests check the
 reference endpoints, physical bookkeeping, analytic RC convergence,
 interpolated alarm durations, seeded input variation, optimizer dominance,
 export formats and cryptographic rejection cases, plus the comparator's MKT
@@ -186,7 +194,8 @@ tamper rejection, CSV escaping and hash-preset round trips. The in-page
 Ramp integration is compared with a converged composite Simpson reference.
 A coarse numerical reference can contribute more error than the rule it is
 checking; confirm convergence before diagnosing a discrepancy as a model error.
-Chrome checks the actual interactive surface at 1440x900 and 390x844, both
-print languages, downloads, carrier presets, certificate verification, and a
-reload with page networking disabled. It is not a medical or field
-evaluation. No laboratory, human-subject or clinical outcome data were collected.
+Chrome checks the actual interactive surface at 1440x900 and 390x844, the full
+thirty second judge demo, both print languages, downloads, carrier presets,
+certificate verification, and a reload with page networking disabled. It is
+not a medical or field evaluation. No laboratory, human-subject or clinical
+outcome data were collected.

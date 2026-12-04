@@ -94,7 +94,7 @@ Plain HTML, CSS and JavaScript, SVG charts, a service worker for offline use, an
 
 | Check | Result | Command |
 | --- | --- | --- |
-| Unit suite | 708 pass, 0 fail | `npm test` |
+| Unit suite | 724 pass, 0 fail | `npm test` |
 | Property fuzz suite | 6 pass, 0 fail | `npm ci --ignore-scripts`, then `npm run test:fuzz` |
 | Headless Chrome check | passes at 1440x900 and 390x844 | `npm run test:browser` |
 | Chrome faults | 0 console errors, 0 page errors, 0 external page requests, 0 HTTP errors | `npm run test:browser` |
@@ -107,7 +107,8 @@ The unit suite, the Chrome check and the app itself need no install step. Only t
 
 | File | Shows |
 | --- | --- |
-| `docs/desktop.png` | The first screen at 1440x900, with the problem statement, the hard-case shortcut, the Monsoon outage trace and the plan comparison |
+| `docs/desktop.png` | The first screen at 1440x900, with the problem statement, the judge demo button, the hard-case shortcut, the Monsoon outage trace and the plan comparison |
+| `docs/judge-proof.png` | The live proof card after the thirty second judge demo, with the incident totals and the Heat dome blackout left on modeled hold |
 | `docs/comparator.png` | The last-mile carrier comparator in heatwave transit, with the multi-leg trace, the vial monitor wear, the selected intervention and the carrier table |
 | `docs/excursion.png` | The Outreach carrier at hour 1, where the unmanaged trace reads -1.6 °C and one freeze alarm is logged |
 
@@ -122,16 +123,17 @@ The unit suite, the Chrome check and the app itself need no install step. Only t
 ## Judge demo
 
 1. Open the live workbench. The first screen states the problem and shows the Monsoon outage beside the plan comparison.
-2. Press **See the hard case**. The Heat dome blackout loads and the verdict reads "Emergency response needed in this exercise".
-3. Drag **Inspect hour** to read the unmanaged and optimized temperatures at any hour.
-4. Scroll to **Last-mile carrier comparator** and lower the budget cap to `$100`. Only the conditioned ice-pack guard still fits.
-5. Export a certificate, change one preserved-dose value in the file, and load it under **Verify certificate**. It is rejected.
-6. Press **Run self-tests** and watch 15 of 15 pass.
-7. Switch the network off and reload. The workbench reloads from its offline cache.
+2. Press **Run 30s Judge Demo**. The Monsoon outage, the Outreach carrier and the Heat dome blackout replay for ten seconds each on the live model, and the proof card beside the button reports the measured doses on hold, freeze alarm intervals, band exit time and plans ranked for each one before totaling them.
+3. Press **See the hard case**. The Heat dome blackout loads and the verdict reads "Emergency response needed in this exercise".
+4. Drag **Inspect hour** to read the unmanaged and optimized temperatures at any hour.
+5. Scroll to **Last-mile carrier comparator** and lower the budget cap to `$100`. Only the conditioned ice-pack guard still fits.
+6. Export a certificate, change one preserved-dose value in the file, and load it under **Verify certificate**. It is rejected.
+7. Press **Run self-tests** and watch 15 of 15 pass.
+8. Switch the network off and reload. The workbench reloads from its offline cache.
 
 ## Demo video
 
-`video/narration.txt` and `video/steps.json` hold the narration and the timed click script. The narration script was corrected on December 3, 2026 to state the current unit suite count. The rendered walkthrough and its audio were produced on November 21, 2026, before the last-mile carrier comparator was added, so they do not show it. Do not present that video as a tour of the current build until it is re-recorded.
+`video/narration.txt` and `video/steps.json` hold the narration and the timed click script. The narration script was corrected on December 4, 2026 to state the current unit suite count. The rendered walkthrough and its audio were produced on November 21, 2026, before the last-mile carrier comparator was added, so they do not show it. Do not present that video as a tour of the current build until it is re-recorded.
 
 ## AI tool assistance disclosure
 

@@ -8,6 +8,7 @@ import { routeChart } from './routechart.js';
 import { certificateCsv, certificateMarkdown, signCertificate, verifyCertificate } from './certificate.js';
 import { decodePreset, encodePreset } from './bookmark.js';
 import { SELF_TESTS } from './selftest.js';
+import { buildJudgeScript, describeJudgeIncident, describeJudgeSummary, judgeIndexAt } from './judge.js';
 
 const q = id => document.getElementById(id);
 const inputs = ['outage', 'offset', 'doors', 'pcm', 'transfer'];
@@ -19,6 +20,7 @@ let result;
 let sealRequest = 0;
 let routeState = routeDefaults();
 let comparison;
+let judgeRun = null;
 
 function loadScenario(scenario) {
   state = defaults(scenario);
@@ -87,15 +89,77 @@ function render() {
   renderPrint();
 }
 
+/* Judge demo */
+
+function renderJudge(view) {
+  q('judge-status').textContent = view.status;
+  q('judge-verdict').textContent = view.verdict;
+  q('judge-verdict').classList.toggle('risk', view.risk === true);
+  q('judge-body').hidden = false;
+  q('judge-tiles').replaceChildren(...view.tiles.map(([term, value]) => {
+    const tile = document.createElement('div');
+    const dt = document.createElement('dt');
+    const dd = document.createElement('dd');
+    dt.textContent = term;
+    dd.textContent = value;
+    tile.append(dt, dd);
+    return tile;
+  }));
+}
+
+function stopJudge() {
+  if (!judgeRun) return;
+  clearInterval(judgeRun.timer);
+  judgeRun = null;
+  q('judge-run').textContent = 'Run 30s Judge Demo';
+  q('judge-status').textContent = 'Demo stopped before the summary. The workbench now follows your inputs.';
+}
+
+function runJudge() {
+  if (judgeRun) {
+    stopJudge();
+    return;
+  }
+  const script = buildJudgeScript();
+  const { incidents } = script;
+  q('judge-run').textContent = 'Stop demo';
+  const started = performance.now();
+  const show = index => {
+    const incident = incidents[index];
+    document.querySelector(`input[name="scenario"][value="${incident.key}"]`).checked = true;
+    loadScenario(incident.key);
+    renderJudge(describeJudgeIncident(incident, index));
+  };
+  const tick = () => {
+    const elapsed = performance.now() - started;
+    const index = judgeIndexAt(elapsed, incidents.length);
+    if (index !== judgeRun.shown) {
+      judgeRun.shown = index;
+      show(index);
+    }
+    if (elapsed >= script.totalMs) {
+      clearInterval(judgeRun.timer);
+      judgeRun = null;
+      q('judge-run').textContent = 'Run 30s Judge Demo';
+      renderJudge(describeJudgeSummary(script));
+    }
+  };
+  judgeRun = { timer: setInterval(tick, 200), shown: -1 };
+  tick();
+}
+q('judge-run').addEventListener('click', runJudge);
+
 document.querySelectorAll('[name="scenario"]').forEach(radio =>
-  radio.addEventListener('change', () => loadScenario(radio.value)));
-q('reset').addEventListener('click', () => loadScenario(state.scenario));
+  radio.addEventListener('change', () => { stopJudge(); loadScenario(radio.value); }));
+q('reset').addEventListener('click', () => { stopJudge(); loadScenario(state.scenario); });
 q('hard-case').addEventListener('click', () => {
+  stopJudge();
   document.querySelector('input[name="scenario"][value="dome"]').checked = true;
   loadScenario('dome');
 });
 for (const id of inputs) {
   q(id).addEventListener('input', () => {
+    stopJudge();
     state = { ...state, [id]: id === 'transfer' ? q(id).checked : id === 'pcm' ? q(id).value : Number(q(id).value) };
     render();
   });

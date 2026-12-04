@@ -130,6 +130,25 @@ try {
     select.dispatchEvent(new Event('change', {bubbles:true}));
     return document.querySelector('#print-sheet').lang;
   })()`);
+  // The judge proof card beside the plan comparison it has to agree with.
+  const proof = () => evaluate(`(() => {
+    const rows = document.querySelectorAll('#metrics > div');
+    return {
+      button: document.querySelector('#judge-run').textContent,
+      status: document.querySelector('#judge-status').textContent,
+      verdict: document.querySelector('#judge-verdict').textContent,
+      risk: document.querySelector('#judge-verdict').classList.contains('risk'),
+      shown: !document.querySelector('#judge-body').hidden,
+      tiles: Array.from(document.querySelectorAll('#judge-tiles > div'), tile => [
+        tile.querySelector('dt').textContent, tile.querySelector('dd').textContent]),
+      scenario: document.querySelector('input[name="scenario"]:checked').value,
+      bench: {
+        hold: rows[1].querySelectorAll('dd span')[0].textContent.trim(),
+        optimized: rows[1].querySelector('dd strong').textContent.trim(),
+        doses: rows[0].querySelectorAll('dd span')[2].textContent.replace(/\\D/g, '')
+      }
+    };
+  })()`);
   // Without a selector the capture is the top of the page. With one it is the
   // whole element, even where that element is taller than the viewport.
   const shot = async (path, selector) => {
@@ -193,7 +212,19 @@ try {
 
     if (width === 1440) await shot('desktop.png');
 
+    if (width === 390) {
+      // One press starts the demo, and touching a preset hands control back.
+      await click('#judge-run');
+      const started = await until(proof, v => v.status === 'Incident 1 of 3. Monsoon outage.', 'judge demo starts on a phone');
+      assert.equal(started.button, 'Stop demo');
+      assert.ok(await evaluate('document.documentElement.scrollWidth <= innerWidth'));
+    }
     await click('label:has(input[value="outreach"])');
+    if (width === 390) {
+      const stopped = await proof();
+      assert.equal(stopped.button, 'Run 30s Judge Demo');
+      assert.match(stopped.status, /Demo stopped before the summary/);
+    }
     assert.equal(await evaluate(`document.querySelector('#outage').disabled`), true);
     assert.match(await evaluate(`document.querySelector('#lots').textContent`), /Freeze alarm at h/);
     if (width === 1440) await shot('excursion.png', 'main > .bench');
@@ -201,6 +232,35 @@ try {
     assert.equal(await evaluate(`document.querySelector('input[name="scenario"][value="dome"]').checked`), true);
     assert.match(await evaluate(`document.querySelector('#decision').textContent`), /Emergency/);
     assert.ok(await evaluate('document.documentElement.scrollWidth <= innerWidth'));
+
+    if (width === 1440) {
+      // The full thirty second run, checked against the plan comparison it drives.
+      await click('#judge-run');
+      const first = await until(proof, v => v.status === 'Incident 1 of 3. Monsoon outage.', 'judge demo first incident');
+      assert.equal(first.button, 'Stop demo');
+      assert.equal(first.scenario, 'monsoon');
+      assert.equal(first.shown, true);
+      assert.equal(first.risk, false);
+      assert.equal(first.tiles.length, 5);
+      assert.equal(first.tiles[0][1], `${first.bench.hold} to ${first.bench.optimized} of ${first.bench.doses}`);
+      const replayed = [];
+      let last;
+      for (const status of ['Incident 2 of 3. Outreach carrier.', 'Incident 3 of 3. Heat dome blackout.']) {
+        last = await until(proof, v => v.status === status, status, 15000);
+        replayed.push(last.scenario);
+        assert.equal(last.tiles[0][1], `${last.bench.hold} to ${last.bench.optimized} of ${last.bench.doses}`);
+      }
+      assert.deepEqual(replayed, ['outreach', 'dome']);
+      assert.equal(last.risk, true);
+      assert.match(last.verdict, /Emergency/);
+      const done = await until(proof, v => v.status.startsWith('3 incidents replayed in'), 'judge demo summary', 15000);
+      assert.equal(done.button, 'Run 30s Judge Demo');
+      assert.equal(done.scenario, 'dome');
+      assert.match(done.status, /in 30 s on the model that drives this page\.$/);
+      assert.equal(done.tiles[2][1], `Heat dome blackout, ${last.tiles[0][1].split(' to ')[1]} doses`);
+      assert.match(await evaluate(`document.querySelector('#decision').textContent`), /Emergency/);
+      await shot('judge-proof.png', '.judge');
+    }
 
     for (const language of ['en', 'es']) {
       assert.equal(await switchLanguage(language), language);

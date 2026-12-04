@@ -1,4 +1,4 @@
-const CACHE = 'coldchainguard-v8';
+const CACHE = 'coldchainguard-v9';
 const root = new URL('./', self.location.href);
 const shell = [
   './',
@@ -20,7 +20,8 @@ const shell = [
   'src/selftest.js',
   'src/exports.js',
   'src/chart.js',
-  'src/print.js'
+  'src/print.js',
+  'src/judge.js'
 ];
 
 self.addEventListener('install', (event) => {
